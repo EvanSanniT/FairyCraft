@@ -1,5 +1,6 @@
 package com.arcaneguilds.guild;
 
+import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.land.Land;
 import com.arcaneguilds.quest.QuestFoes;
 
@@ -37,6 +38,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.function.LongSupplier;
 
 /**
  * Guild wars (Evan, Dec 25 2026). One Guild Master declares, the other accepts, and from then on the two guilds may fight each
@@ -54,6 +57,11 @@ public final class Wars extends SavedData {
         final long since;
         int killsA, killsB;
         long seenA, seenB;
+        /** What each Guild Master put in, and who they were: it goes back to them when nobody wins. */
+        long stake;
+        @Nullable UUID payerA, payerB;
+        /** When each fell last; not saved. */
+        private final Map<UUID, Long> fell = new HashMap<>();
 
         War(String a, String b, long since) {
             this.a = a;
@@ -79,7 +87,14 @@ public final class Wars extends SavedData {
     }
 
     /** What one guild asked of another: a war, or peace. */
-    private record Offer(String from, String to, boolean peace, long at) {}
+    private record Offer(String from, String to, boolean peace, long at, long stake) {}
+
+    private static LongSupplier clock = System::currentTimeMillis;
+
+    /** Another clock for tests, or the real one again with null. */
+    public static void useTestClock(@Nullable LongSupplier test) {
+        clock = test == null ? System::currentTimeMillis : test;
+    }
 
     private final List<War> wars = new ArrayList<>();
     /** When a guild last beat another: "winner|loser". */
@@ -171,6 +186,11 @@ public final class Wars extends SavedData {
 
     /** One guild challenges another. Null when the challenge stands, else what is in the way. */
     public static @Nullable String declare(ServerPlayer p, String name) {
+        return declare(p, name, 0);
+    }
+
+    /** The same, with {@code stake} Jewel from each Guild Master for the winner. It is taken when the war begins. */
+    public static @Nullable String declare(ServerPlayer p, String name, long stake) {
         String no = notMaster(p);
         if (no != null) return no;
         var guilds = GuildData.get(p.server);
@@ -182,14 +202,17 @@ public final class Wars extends SavedData {
         String me = Land.guildKey(mine), them = Land.guildKey(other);
         if (data.of(me) != null) return "One war at a time: " + mine.name + " is still at war.";
         if (data.of(them) != null) return other.name + " is at war with somebody else already.";
-        if (data.offer(them, me, false) != null) return accept(p, other.name);        // they asked first
+        var theirs = data.offer(them, me, false);                                     // they asked first
+        if (theirs != null) return theirs.stake == stake ? accept(p, other.name) : other.name + " has challenged you already, for " + Jewels.amount(theirs.stake) + " each. /war accept or /war decline.";
         if (data.offer(me, them, false) != null) return other.name + " hasn't answered your challenge yet.";
         var master = p.server.getPlayerList().getPlayer(other.leader);
         if (master == null) return "The Guild Master of " + other.name + " isn't online to accept.";
-        data.offers.add(new Offer(me, them, false, System.currentTimeMillis()));
+        if (stake > 0 && Jewels.balance(p) < stake) return "You need " + Jewels.amount(stake) + " for the pot. To fight for your names alone: /war declare " + other.name + " 0";
+        data.offers.add(new Offer(me, them, false, System.currentTimeMillis(), stake));
         tell(p.server, mine, red("[War] " + mine.name + " has challenged " + other.name + ". Their Guild Master has 10 minutes to accept."), null);
         tell(p.server, other, red("[War] " + mine.name + " challenges " + other.name + " to a guild war!").withStyle(ChatFormatting.BOLD), SoundEvents.RAID_HORN.value());
-        master.sendSystemMessage(Component.literal("If you accept, both guilds may fight each other, and break and rob each other's land, until one side surrenders or the other has " + WarRules.WIN + " kills. ").withStyle(ChatFormatting.GRAY)
+        master.sendSystemMessage(Component.literal("If you accept, both guilds may fight each other, and break and rob each other's land, until one side surrenders or the other has " + WarRules.WIN + " kills. "
+                + (stake > 0 ? "Each Guild Master puts " + Jewels.amount(stake) + " in the pot, and the winner takes it all. " : "")).withStyle(ChatFormatting.GRAY)
                 .append(click("Accept", "/war accept")).append(" ").append(click("Decline", "/war decline")));
         return null;
     }
@@ -205,10 +228,21 @@ public final class Wars extends SavedData {
         var other = o == null ? null : guilds.byName(o.from);
         if (other == null) return "Nobody has challenged your guild.";
         if (data.of(me) != null || data.of(o.from) != null) return "One of the two guilds is at war already.";
+        if (o.stake > 0) {
+            if (!Jewels.charge(p, o.stake, "FairyCraft: war pot")) return "You need " + Jewels.amount(o.stake) + " for the pot.";
+            if (!Jewels.charge(p.server, other.leader, o.stake, "FairyCraft: war pot")) {
+                Jewels.pay(p.server, p.getUUID(), o.stake, "FairyCraft: war pot back");
+                return "The Guild Master of " + other.name + " can't pay their half of the pot any more.";
+            }
+        }
         data.offers.removeIf(x -> x.to.equals(me) || x.from.equals(me) || x.to.equals(o.from) || x.from.equals(o.from));
-        data.wars.add(new War(o.from, me, System.currentTimeMillis()));
+        var war = new War(o.from, me, System.currentTimeMillis());
+        war.stake = o.stake;
+        war.payerA = other.leader;
+        war.payerB = p.getUUID();
+        data.wars.add(war);
         data.setDirty();
-        p.server.getPlayerList().broadcastSystemMessage(red("⚔ GUILD WAR ⚔ " + other.name + " and " + mine.name + " are at war until one surrenders or the other has " + WarRules.WIN + " kills!").withStyle(ChatFormatting.BOLD), false);
+        p.server.getPlayerList().broadcastSystemMessage(red("⚔ GUILD WAR ⚔ " + other.name + " and " + mine.name + " are at war until one surrenders or the other has " + WarRules.WIN + " kills!" + (o.stake > 0 ? " The winner takes " + Jewels.amount(2 * o.stake) + "." : "")).withStyle(ChatFormatting.BOLD), false);
         for (var g : List.of(mine, other)) {
             var foe = g == mine ? other : mine;
             tell(p.server, g, Component.literal("You may fight members of " + foe.name + " everywhere but in safe zones, and break, build and open chests on their land while one of them is online. /war shows how it stands.").withStyle(ChatFormatting.GRAY), SoundEvents.WITHER_SPAWN);
@@ -254,7 +288,7 @@ public final class Wars extends SavedData {
             return null;
         }
         if (data.offer(me, them, true) != null) return "They haven't answered yet.";
-        data.offers.add(new Offer(me, them, true, System.currentTimeMillis()));
+        data.offers.add(new Offer(me, them, true, System.currentTimeMillis(), 0));
         var guilds = GuildData.get(p.server);
         var mine = guilds.byName(me);
         var other = guilds.byName(them);
@@ -274,6 +308,7 @@ public final class Wars extends SavedData {
         data.offers.removeIf(o -> w.has(o.from) || w.has(o.to));
         data.setDirty();
         var guilds = GuildData.get(server);
+        pot(server, w, winner == null ? null : guilds.byName(winner));
         if (winner == null) {
             server.getPlayerList().broadcastSystemMessage(Component.literal("⚔ " + name(server, w.a) + " and " + name(server, w.b) + " have made peace.").withStyle(ChatFormatting.GREEN), false);
             return;
@@ -294,6 +329,23 @@ public final class Wars extends SavedData {
             if (counts) guilds.addReputation(lost, WarRules.SHAME);
         }
         if (counts) data.victories.put(winner + "|" + loser, now);
+    }
+
+    /** The pot goes to the winner's Guild Master, or back to those who paid. */
+    private static void pot(MinecraftServer server, War w, @Nullable GuildData.Guild won) {
+        long stake = w.stake;
+        w.stake = 0;
+        if (stake <= 0) return;
+        if (won != null) {
+            Jewels.pay(server, won.leader, 2 * stake, "FairyCraft: war pot");
+            tell(server, won, Component.literal("The pot of " + Jewels.amount(2 * stake) + " goes to your Guild Master.").withStyle(ChatFormatting.GOLD), null);
+            return;
+        }
+        for (var id : new UUID[]{w.payerA, w.payerB}) if (id != null) {
+            Jewels.pay(server, id, stake, "FairyCraft: war pot back");
+            var m = server.getPlayerList().getPlayer(id);
+            if (m != null) m.sendSystemMessage(Component.literal("Your half of the war pot is back: " + Jewels.amount(stake) + ".").withStyle(ChatFormatting.GOLD));
+        }
     }
 
     private static String name(MinecraftServer server, String key) {
@@ -356,6 +408,13 @@ public final class Wars extends SavedData {
         if (!enemies(a, v)) return;
         String mine = key(a), theirs = key(v);
         var w = get(a.server).of(mine);
+        long now = clock.getAsLong();
+        Long last = w.fell.get(v.getUUID());
+        if (last != null && now - last < WarRules.SAME_FOE) {
+            a.sendSystemMessage(Component.literal("[War] " + v.getGameProfile().getName() + " fell only a moment ago, so this one doesn't count.").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        w.fell.put(v.getUUID(), now);
         if (w.a.equals(mine)) w.killsA++;
         else w.killsB++;
         get(a.server).setDirty();
@@ -392,7 +451,7 @@ public final class Wars extends SavedData {
             String foe = w.other(mine);
             src.sendSystemMessage(red("⚔ " + name(server, mine) + " " + w.kills(mine) + " : " + w.kills(foe) + " " + name(server, foe)).withStyle(ChatFormatting.BOLD));
             src.sendSystemMessage(Component.literal(open(server, foe) ? "Their land is open to you." : "None of them has been online for 10 minutes, so their land is protected until one comes back.")
-                    .append(" The first guild with " + WarRules.WIN + " kills wins.").withStyle(ChatFormatting.GRAY));
+                    .append(" The first guild with " + WarRules.WIN + " kills wins" + (w.stake > 0 ? " " + Jewels.amount(2 * w.stake) : "") + ".").withStyle(ChatFormatting.GRAY));
             if (notMaster(p) == null) src.sendSystemMessage(click("Offer peace", "/war peace").append(" ").append(click("Surrender", "/war surrender")));
         } else if (mine != null && data.offer(null, mine, false) != null) {
             src.sendSystemMessage(red(name(server, Objects.requireNonNull(data.offer(null, mine, false)).from) + " challenges your guild. ").append(click("Accept", "/war accept")).append(" ").append(click("Decline", "/war decline")));
@@ -423,7 +482,10 @@ public final class Wars extends SavedData {
                 })
                 .then(Commands.literal("declare").then(Commands.argument("guild", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().map(g -> g.name), b))
-                        .executes(c -> done(c.getSource(), declare(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "guild"))))))
+                        .executes(c -> done(c.getSource(), declare(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "guild"), WarRules.POT)))
+                        .then(Commands.argument("jewel", com.mojang.brigadier.arguments.LongArgumentType.longArg(0, WarRules.MOST_POT))
+                                .executes(c -> done(c.getSource(), declare(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "guild"),
+                                        com.mojang.brigadier.arguments.LongArgumentType.getLong(c, "jewel")))))))
                 .then(say("accept", p -> accept(p, null)))
                 .then(say("decline", Wars::decline))
                 .then(say("peace", Wars::peace))
@@ -462,6 +524,9 @@ public final class Wars extends SavedData {
             t.putInt("kills_b", w.killsB);
             t.putLong("seen_a", w.seenA);
             t.putLong("seen_b", w.seenB);
+            t.putLong("stake", w.stake);
+            if (w.payerA != null) t.putUUID("payer_a", w.payerA);
+            if (w.payerB != null) t.putUUID("payer_b", w.payerB);
             list.add(t);
         }
         tag.put("wars", list);
@@ -480,6 +545,9 @@ public final class Wars extends SavedData {
             w.killsB = t.getInt("kills_b");
             w.seenA = t.getLong("seen_a");
             w.seenB = t.getLong("seen_b");
+            w.stake = t.getLong("stake");
+            if (t.hasUUID("payer_a")) w.payerA = t.getUUID("payer_a");
+            if (t.hasUUID("payer_b")) w.payerB = t.getUUID("payer_b");
             out.wars.add(w);
         }
         var won = tag.getCompound("victories");

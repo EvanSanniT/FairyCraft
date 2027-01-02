@@ -21,7 +21,7 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * Step 4.14: the Magnolia Magic Cup, a knockout of one-on-one duels every Saturday ({@link CupRules}). It runs itself on
+ * Step 4.14: the Magnolia Magic Cup, a knockout of one-on-one duels every Saturday, and a little one on two weekday evenings ({@link CupRules}). It runs itself on
  * a server whose arena is set ({@link Arena}); staff can open one at any time with {@code /cup open}. Mages join with
  * {@code /cup join}, are brought to the arena for each fight and sent back after it. A draw goes to whoever has more
  * health left. Someone who can't be brought in within a minute loses that round. A restart calls the cup off.
@@ -39,7 +39,7 @@ public final class MagicCup {
     private static final List<UUID> WINNERS = new ArrayList<>();
     private static int fight, rating;
     private static long startsAt, nextFight, waitUntil;
-    private static boolean fighting;
+    private static boolean fighting, little;
     private static UUID lastLoser;
 
     static void init() {
@@ -52,6 +52,7 @@ public final class MagicCup {
         WINNERS.clear();
         round = List.of();
         fighting = false;
+        little = false;
     }
 
     static void tick(MinecraftServer server) {
@@ -60,9 +61,9 @@ public final class MagicCup {
         switch (phase) {
             case NONE -> {
                 if (!server.isDedicatedServer()) return;
-                long left = CupRules.secondsToStart(System.currentTimeMillis() / 1000);
+                long time = System.currentTimeMillis() / 1000, big = CupRules.secondsToStart(time), small = CupRules.secondsToLittle(time), left = Math.min(big, small);
                 if (left > 0 && left <= CupRules.SIGN_UP_MINUTES * 60L && QuestPlaces.of(server).get(Arena.PLACE) != null)
-                    open(server, left);
+                    open(server, left, small < big);
             }
             case SIGN_UP -> {
                 long left = (startsAt - now) / 20;
@@ -75,8 +76,14 @@ public final class MagicCup {
 
     /** Opens sign-up for {@code seconds}; false if a cup is already on or there is no arena. */
     public static boolean open(MinecraftServer server, long seconds) {
+        return open(server, seconds, false);
+    }
+
+    /** {@code small}: a little cup, for fewer mages and smaller prizes. */
+    public static boolean open(MinecraftServer server, long seconds, boolean small) {
         if (phase != Phase.NONE || QuestPlaces.of(server).get(Arena.PLACE) == null) return false;
         reset();
+        little = small;
         phase = Phase.SIGN_UP;
         startsAt = server.getTickCount() + seconds * 20;
         invite(server, seconds);
@@ -84,26 +91,26 @@ public final class MagicCup {
     }
 
     private static void invite(MinecraftServer server, long seconds) {
-        say(server, Component.literal("The Rosehaven Cup starts in " + (seconds >= 120 ? seconds / 60 + " minutes" : seconds + " seconds")
-                + ". " + ENTRANTS.size() + " of " + CupRules.MAX + " mages are in. ").withStyle(ChatFormatting.YELLOW)
+        say(server, Component.literal("The " + title() + " starts in " + (seconds >= 120 ? seconds / 60 + " minutes" : seconds + " seconds")
+                + ". " + ENTRANTS.size() + " of " + CupRules.max(little) + " mages are in. ").withStyle(ChatFormatting.YELLOW)
                 .append(Component.literal("[Join]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cup join")))));
     }
 
     /** Null when they're in, else why not. */
     public static String join(ServerPlayer p) {
-        if (phase != Phase.SIGN_UP) return phase == Phase.RUNNING ? "The Cup has already started." : "No Cup is open. It is held every Saturday at 20:00 UTC.";
+        if (phase != Phase.SIGN_UP) return phase == Phase.RUNNING ? "The Cup has already started." : "No Cup is open. " + next();
         if (!com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p).hasChosen()) return "Choose your magic first.";
         if (ENTRANTS.containsKey(p.getUUID())) return "You're already in.";
-        if (ENTRANTS.size() >= CupRules.MAX) return "The Cup is full.";
+        if (ENTRANTS.size() >= CupRules.max(little)) return "The Cup is full.";
         ENTRANTS.put(p.getUUID(), p.getGameProfile().getName());
         return null;
     }
 
     static void begin(MinecraftServer server) {
         ENTRANTS.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
-        if (ENTRANTS.size() < CupRules.MIN) {
-            say(server, Component.literal("The Rosehaven Cup is off this time: it needs " + CupRules.MIN + " mages.")
+        if (ENTRANTS.size() < CupRules.min(little)) {
+            say(server, Component.literal("The " + title() + " is off this time: it needs " + CupRules.min(little) + " mages.")
                     .withStyle(ChatFormatting.GRAY));
             reset();
             return;
@@ -190,21 +197,33 @@ public final class MagicCup {
     }
 
     private static void crown(MinecraftServer server, UUID winner) {
-        long prize = Math.round(WorldEvents.jewel(rating) * CupRules.PAY_PER_ENTRANT * ENTRANTS.size());
-        say(server, Component.literal(name(winner) + " wins the Rosehaven Cup!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        long prize = Math.round(WorldEvents.jewel(rating) * CupRules.PAY_PER_ENTRANT * ENTRANTS.size() * (little ? CupRules.LITTLE_PAY : 1));
+        say(server, Component.literal(name(winner) + " wins the " + title() + "!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         Jewels.pay(server, winner, prize, "FairyCraft: Rosehaven Cup winner");
         if (lastLoser != null) Jewels.pay(server, lastLoser, prize / 3, "FairyCraft: Rosehaven Cup runner-up");
-        com.arcaneguilds.crate.Crates.rewardKey(server, winner, com.arcaneguilds.crate.CrateKind.LEGENDARY);
+        com.arcaneguilds.crate.Crates.rewardKey(server, winner, little ? com.arcaneguilds.crate.CrateKind.RARE : com.arcaneguilds.crate.CrateKind.LEGENDARY);
         var p = server.getPlayerList().getPlayer(winner);
         if (p != null) {
-            com.arcaneguilds.magic.ItemFinds.grantReward(p, Rarity.EPIC);
-            com.arcaneguilds.magic.cosmetic.Wardrobe.grant(p, "cape_grand_banner");
-            Quests.grantTitle(p, "Magic Cup Champion");
-            Seasons.add(p, SeasonRules.CUP_WIN_MARKS);
-            p.sendSystemMessage(Component.literal("Your prize: " + Jewels.amount(prize) + ", an Epic Magic Item Satchel and the Grand Champion Banner cape.")
+            com.arcaneguilds.magic.ItemFinds.grantReward(p, little ? Rarity.RARE : Rarity.EPIC);
+            if (!little) {
+                com.arcaneguilds.magic.cosmetic.Wardrobe.grant(p, "cape_grand_banner");
+                Quests.grantTitle(p, "Magic Cup Champion");
+            }
+            Seasons.add(p, little ? SeasonRules.CUP_WIN_MARKS / 2 : SeasonRules.CUP_WIN_MARKS);
+            p.sendSystemMessage(Component.literal("Your prize: " + Jewels.amount(prize) + (little ? " and a Rare Magic Item Satchel." : ", an Epic Magic Item Satchel and the Grand Champion Banner cape."))
                     .withStyle(ChatFormatting.GOLD));
         }
         reset();
+    }
+
+    private static String title() {
+        return little ? "Little Rosehaven Cup" : "Rosehaven Cup";
+    }
+
+    /** When the next two are. */
+    private static String next() {
+        long now = System.currentTimeMillis() / 1000;
+        return "The next Little Cup is " + CupRules.when(CupRules.secondsToLittle(now)) + " and the big Saturday Cup " + CupRules.when(CupRules.secondsToStart(now)) + ".";
     }
 
     private static String name(UUID id) {
@@ -217,7 +236,7 @@ public final class MagicCup {
 
     static String status() {
         return switch (phase) {
-            case NONE -> "No Cup right now. It is held every Saturday at 20:00 UTC; joining opens " + CupRules.SIGN_UP_MINUTES + " minutes before.";
+            case NONE -> "No Cup right now. " + next() + " Joining opens " + CupRules.SIGN_UP_MINUTES + " minutes before.";
             case SIGN_UP -> "Sign-up is open: " + (ENTRANTS.isEmpty() ? "nobody yet" : String.join(", ", ENTRANTS.values())) + ".";
             case RUNNING -> CupRules.roundName(round.size()) + ", fight " + Math.min(fight + 1, round.size()) + " of " + round.size() + ".";
         };
@@ -234,7 +253,7 @@ public final class MagicCup {
                         c.getSource().sendFailure(Component.literal(no));
                         return 0;
                     }
-                    c.getSource().sendSuccess(() -> Component.literal("You're in the Rosehaven Cup. You'll be brought to the arena when it's your fight."), false);
+                    c.getSource().sendSuccess(() -> Component.literal("You're in the " + title() + ". You'll be brought to the arena when it's your fight."), false);
                     return 1;
                 }))
                 .then(Commands.literal("leave").executes(c -> {
@@ -242,7 +261,11 @@ public final class MagicCup {
                     c.getSource().sendSuccess(() -> Component.literal(in ? "You're out of the Cup." : "You can only leave before the Cup starts. In a fight, /duel cancel gives up."), false);
                     return in ? 1 : 0;
                 }))
-                .then(Commands.literal("open").requires(s -> s.hasPermission(2)).executes(c -> {
+                .then(Commands.literal("open").requires(s -> s.hasPermission(2)).then(Commands.literal("little").executes(c -> {
+                    boolean ok = open(c.getSource().getServer(), 300, true);
+                    if (!ok) c.getSource().sendFailure(Component.literal("A Cup is already on, or the arena isn't set: /fc quest place cup_arena 24"));
+                    return ok ? 1 : 0;
+                })).executes(c -> {
                     boolean ok = open(c.getSource().getServer(), 300);
                     if (!ok) c.getSource().sendFailure(Component.literal("A Cup is already on, or the arena isn't set: /fc quest place cup_arena 24"));
                     return ok ? 1 : 0;

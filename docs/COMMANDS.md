@@ -104,7 +104,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger claim` | Takes your bound focus set. |
 | `/ledger leave` | Leaves the practice arena. |
 | `/war` | How your guild's war stands, and every other one. |
-| `/war declare <guild>` | Guild Master: challenges another guild. The war starts when its Guild Master accepts within 10 minutes. |
+| `/war declare <guild>`, `/war declare <guild> <jewel>` | Guild Master: challenges another guild. Each Guild Master puts 10,000 Jewel, or the amount named, in a pot for the winner. The war starts when its Guild Master accepts within 10 minutes. |
 | `/war accept`, `/war decline` | Guild Master: answers a challenge. |
 | `/war surrender` | Guild Master: claims defeat, after asking once more. The other guild wins. |
 | `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
@@ -121,6 +121,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guild info` | Your guild's details. |
 | `/guild info <name>` | Another guild's details. |
 | `/guild list` | All guilds. |
+| `/guild goals` | Your guild's level, and how far it is with this week's three goals. |
 | `/guild board` | Gives the leader the Quest Board that comes with a guild, if it didn't fit in their inventory yet. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
 | `/guild bonuses` | Shows your bonus reward settings for guild deliveries. |
@@ -212,7 +213,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/season` | This week's theme, the season, and your Season Marks. |
 | `/season top` | The ten mages with the most Season Marks. |
 | `/cup` | The Rosehaven Cup: when it is, who is in, or which fight is on. Fights are on fair terms, like `/duel fair`. |
-| `/cup join` | Joins the Cup while sign-up is open (Saturdays from 19:30 UTC). |
+| `/cup join` | Joins the Cup while sign-up is open (Saturdays from 19:30 UTC, and Wednesdays and Fridays from 00:30 UTC for the Little Cup). |
 | `/cup leave` | Leaves before it starts. |
 | `/request` | The Player Request Board. |
 | `/request post <item> <count> <jewel>` | Asks other players for items. The Jewel is taken now and held until someone fills it, or returned after 7 days. |
@@ -307,6 +308,7 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 
 | Command | What it does |
 |---|---|
+| `/cup open little` | Opens a Little Cup now: three to eight mages, smaller prizes. |
 | `/cup open` | Opens a Cup now, starting in 5 minutes. Set the arena first: `/fc quest place cup_arena 24`. |
 | `/cup start` | Starts the open Cup at once. |
 | `/cup stop` | Calls the Cup off. |

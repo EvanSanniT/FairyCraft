@@ -15,6 +15,8 @@ Evan, Jan 1 2027: "iron dragon slayer spells are easy to spam, i thought we fixe
 | Time to get one attack's breath back | 1.2 s, down to about 0.8 s far into prestige | `breath.rest_ticks`, `breath.growth` |
 | An armour or buff aura's wait | at least 1.5 times as long as it lasts | `FairFights.GUARD_COOLDOWN` |
 
+A dodge at the last moment, with a hit no more than 0.4 s away, gives one attack back (`Casting.threatened`, `MagicData.catchBreath`).
+
 Free of breath: dodges, teleports, shields, walls, armour, heals, forms and weapon arts. The spell bar shows the wait, and pressing early says "Catch your breath!".
 
 All numbers are in `balance.json` `fair_fights`. Code: `FairFights.breath*`, `MagicData.breathLeft`, `Casting.startCast`. Tests: `BreathTest`.

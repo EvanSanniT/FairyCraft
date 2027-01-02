@@ -68,6 +68,15 @@ class Step414RulesTest {
     }
 
     @Test
+    void littleCupsAreOnTwoEveningsAWeek() {
+        long wed = LocalDateTime.of(2027, 1, 6, 1, 0).toEpochSecond(ZoneOffset.UTC);
+        assertEquals(0, CupRules.secondsToLittle(wed));
+        assertEquals(2 * 86400 - 1, CupRules.secondsToLittle(wed + 1), "then Friday");
+        assertEquals("in 2 days", CupRules.when(2 * 86400));
+        assertEquals("in 1 minute", CupRules.when(30));
+    }
+
+    @Test
     void everyBracketSizeEndsWithOneWinner() {
         for (int n = CupRules.MIN; n <= CupRules.MAX; n++) {
             var all = new ArrayList<UUID>();

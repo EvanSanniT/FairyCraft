@@ -250,6 +250,7 @@ public final class UnisonRaids {
                 float health = ally.getHealth();
                 ally.heal((float) raid.heal());
                 landed |= ally.getHealth() > health;
+                com.arcaneguilds.quest.Helpers.healed(ally == a ? b : a, ally, ally.getHealth() - health);
             }
         }
         return landed;

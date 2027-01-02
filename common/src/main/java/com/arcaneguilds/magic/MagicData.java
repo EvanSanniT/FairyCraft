@@ -785,6 +785,15 @@ public final class MagicData {
         breathAt = now;
     }
 
+    /** One attack's worth of breath back, for a dodge at the last moment. False when the mage wasn't short of any. */
+    public boolean catchBreath(long now) {
+        double used = breathUsed(now);
+        if (used <= 0) return false;
+        breathUsed = Math.max(0, used - 1);
+        breathAt = now;
+        return true;
+    }
+
     private double breathUsed(long now) {
         return now < breathAt ? 0 : Math.max(0, breathUsed - (now - breathAt) / breathTicks());
     }

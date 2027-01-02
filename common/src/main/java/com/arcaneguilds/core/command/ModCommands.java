@@ -232,6 +232,7 @@ public final class ModCommands {
             .then(Commands.literal("request").then(Commands.argument("index", IntegerArgumentType.integer(0, 2)).executes(ModCommands::request)))
             .then(Commands.literal("magic").then(Commands.argument("index", IntegerArgumentType.integer(0, 2)).executes(c ->
                requestResult(c, com.arcaneguilds.guild.MagicRequests.turnIn(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "index"))))))
+            .then(Commands.literal("goals").executes(c -> com.arcaneguilds.guild.GuildGoals.show(c.getSource().getPlayerOrException())))
             .then(Commands.literal("board").executes(c ->
                requestResult(c, com.arcaneguilds.quest.GuildBoard.ask(c.getSource().getPlayerOrException()))))
             .then(Commands.literal("defend").executes(c ->
@@ -920,7 +921,7 @@ public final class ModCommands {
          }
 
          c.getSource()
-            .sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.info", tag(g), people(g), g.fame).append("\n").append(members), false);
+            .sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.info", tag(g), people(g), g.fame).append("\n" + com.arcaneguilds.guild.GuildLevels.line(g) + "\n").append(members), false);
          return 1;
       }
    }

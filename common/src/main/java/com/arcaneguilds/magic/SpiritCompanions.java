@@ -1268,7 +1268,7 @@ public final class SpiritCompanions {
             liftMana(owner, 4.0f);
             for (var ally : Party.nearby(owner)) {
                 if (ally != owner && ally.distanceToSqr(s) <= 64) {
-                    ally.heal(3.0f);
+                    com.arcaneguilds.quest.Helpers.heal(owner, ally, 3.0f);
                     ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0));
                     liftMana(ally, 4.0f);
                 }
@@ -1294,7 +1294,7 @@ public final class SpiritCompanions {
             owner.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0));
             for (var ally : Party.nearby(owner)) {
                 if (ally != owner && ally.distanceToSqr(s) <= 64) {
-                    ally.heal(3.0f);
+                    com.arcaneguilds.quest.Helpers.heal(owner, ally, 3.0f);
                     ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0));
                     ally.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0));
                 }
@@ -1397,7 +1397,7 @@ public final class SpiritCompanions {
             if (allyRad > 0) {
                 for (var ally : Party.nearby(owner)) {
                     if (ally != owner && ally.distanceToSqr(s) <= allyRad * allyRad) {
-                        if (heal > 0) ally.heal(heal);
+                        if (heal > 0) com.arcaneguilds.quest.Helpers.heal(owner, ally, heal);
                         if (!selfFx.isEmpty()) Casting.applyEffects(ally, selfFx, m.id());
                     }
                 }

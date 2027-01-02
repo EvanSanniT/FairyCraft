@@ -43,7 +43,11 @@ import java.util.UUID;
  * fight it calls {@link CubeGuard soldiers}. It is never saved ({@link GateBosses} puts one back when someone walks into its arena) and drops nothing; the
  * reward is XP and a seal, paid by {@link GateBosses#defeated}. The client draws it with the effects pass (TeacherFx).
  */
-public class GateDemon extends PathfinderMob implements Enemy {
+public class GateDemon extends PathfinderMob implements Enemy, com.arcaneguilds.magic.Casting.LastMoment {
+    @Override public boolean hitsWithin(ServerPlayer p, int ticks) {
+        return casting != null && landIn <= ticks;
+    }
+
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(GateDemon.class, EntityDataSerializers.INT);
     /** Bits for the client's pose: 1 marking a Curse, 2 enraged, 4 charging Memento Mori, 8 the Cube awake (Alegria). */
     private static final EntityDataAccessor<Byte> POSE = SynchedEntityData.defineId(GateDemon.class, EntityDataSerializers.BYTE);

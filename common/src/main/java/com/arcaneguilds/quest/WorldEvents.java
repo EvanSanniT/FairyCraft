@@ -10,7 +10,6 @@ import com.arcaneguilds.quest.QuestCatalog.Role;
 import com.arcaneguilds.quest.QuestCatalog.Task;
 import com.arcaneguilds.quest.QuestCatalog.TaskType;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,10 +30,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Step 4.11 (Evan, Dec 20 2026: "automated"): server-wide world events. Every few hours, near a random player in the
+ * Step 4.11 (Evan, Dec 20 2026: "automated"): server-wide world events. Every few hours, and every 60 to 90 minutes while three or more are online, near a random player in the
  * Overworld, one of six events starts (more than one on a busy server) and is announced to everyone: three waves of foes scaled to the power rating of
- * the mages around it, the last with a leader. Anyone who hurts the event's foes takes part; when it ends, each one
- * gets Jewel and XP by their share of the damage (at least half the full pay for anyone who helped), and the top
+ * the mages around it, the last with a leader. Anyone who hurts the event's foes, or heals and shields those who do, takes part; when it ends, each one
+ * gets Jewel and XP by how much they helped ({@link Helpers}; at least half the full pay for anyone who did), and the top
  * helper also gets an Item Satchel. Events never change terrain: they only spawn foes, and every foe left when the time
  * runs out is removed. None starts in or near the city people join in ({@link QuestWorld#calm}) or on guild land, and players don't fight each other
  * there ({@link #shared}). They start by themselves only on a dedicated server; staff can start one anywhere with
@@ -45,6 +44,8 @@ public final class WorldEvents {
 
     /** One event at most every this many ticks (3 hours), with up to an hour of jitter; the first after 45-90 min. */
     static final int EVERY = 20 * 60 * 60 * 3, JITTER = 20 * 60 * 60, FIRST = 20 * 60 * 45;
+    /** With this many players online one comes every 60 to 90 minutes instead (Evan, Jan 2 2027). */
+    static final int BUSY = 3, BUSY_EVERY = 20 * 60 * 60, BUSY_JITTER = 20 * 60 * 30;
     static final int LENGTH = 20 * 60 * 12, WAVE_GAP = 20 * 60, WAVES = 3;
     static final double JOIN = Party.RANGE;
     /** An event keeps this many chunks away from guild land. */
@@ -115,7 +116,7 @@ public final class WorldEvents {
         final Map<UUID, Mob> foes = new LinkedHashMap<>();
         /** When a mage was last in reach. */
         long seen;
-        final Map<UUID, Float> damage = new LinkedHashMap<>();
+        final Helpers helped = new Helpers();
 
         Event(Kind kind, ServerLevel level, BlockPos at, int rating, UUID owner, long start) {
             this.kind = kind;
@@ -164,6 +165,7 @@ public final class WorldEvents {
         if (!RUNNING.isEmpty()) return;
         if (!server.isDedicatedServer()) return;   // automatic only on a real server (not single player, tests or benches)
         if (nextAt < 0) nextAt = now + FIRST + server.overworld().getRandom().nextInt(FIRST + 1);
+        nextAt = sooner(nextAt, now, server.getPlayerCount(), server.overworld().getRandom());
         if (now < nextAt) return;
         boolean any = false;
         var kinds = Kind.values();
@@ -174,7 +176,18 @@ public final class WorldEvents {
             return;
         }
         // Step 4.14: in World in Peril Week they come twice as often.
-        nextAt = now + EVERY / (Seasons.theme() == SeasonRules.Theme.WORLD_IN_PERIL ? 2 : 1) + server.overworld().getRandom().nextInt(JITTER + 1);
+        nextAt = now + wait(server.getPlayerCount(), Seasons.theme() == SeasonRules.Theme.WORLD_IN_PERIL, server.overworld().getRandom());
+    }
+
+    /** Ticks until the next event. */
+    static int wait(int online, boolean peril, net.minecraft.util.RandomSource rng) {
+        boolean busy = online >= BUSY;
+        return (busy ? BUSY_EVERY : EVERY) / (peril ? 2 : 1) + rng.nextInt((busy ? BUSY_JITTER : JITTER) + 1);
+    }
+
+    /** Friends came online during a long wait: the next event is never further off than it would be for a busy server. */
+    static long sooner(long next, long now, int online, net.minecraft.util.RandomSource rng) {
+        return online >= BUSY && next - now > BUSY_EVERY + BUSY_JITTER ? now + wait(online, false, rng) : next;
     }
 
     /** Whether {@code p} stands where everybody fights the same foes: in a world event, or a town under attack. */
@@ -245,7 +258,7 @@ public final class WorldEvents {
         e.foes.values().removeIf(m -> !m.isAlive() && !away(m));
         boolean here = !helpersNear(e).isEmpty();
         if (here) e.seen = now;
-        if (now - e.start >= LENGTH || !e.damage.isEmpty() && now - e.seen >= ABANDONED) {
+        if (now - e.start >= LENGTH || !e.helped.isEmpty() && now - e.seen >= ABANDONED) {
             end(server, e, false);
             return;
         }
@@ -303,7 +316,17 @@ public final class WorldEvents {
     static void hurt(LivingEntity victim, DamageSource source, float amount) {
         if (RUNNING.isEmpty() || victim.level().isClientSide || !(source.getEntity() instanceof ServerPlayer p)) return;
         for (var e : RUNNING)
-            if (e.foes.containsKey(victim.getUUID())) e.damage.merge(p.getUUID(), Math.min(amount, victim.getHealth()), Float::sum);
+            if (e.foes.containsKey(victim.getUUID())) e.helped.hurt(p.getUUID(), Math.min(amount, victim.getHealth()));
+    }
+
+    static Helpers helpersAgainst(Entity foe) {
+        for (var e : RUNNING) if (e.foes.containsKey(foe.getUUID())) return e.helped;
+        return null;
+    }
+
+    static Helpers helpersAt(ServerPlayer p) {
+        for (var e : RUNNING) if (e.level == p.level() && !e.foes.isEmpty() && p.blockPosition().closerThan(e.at, JOIN + 32)) return e.helped;
+        return null;
     }
 
     // ------------------------------------------------------------------ the end
@@ -328,23 +351,17 @@ public final class WorldEvents {
     static void end(MinecraftServer server, Event e, boolean won) {
         RUNNING.remove(e);                                   // a foe on land that isn't loaded leaves when it is (see init)
         for (var foe : e.foes.values()) if (!foe.isRemoved()) foe.discard();
-        var helpers = new HashMap<ServerPlayer, Float>();
-        e.damage.forEach((id, dmg) -> {
-            var p = server.getPlayerList().getPlayer(id);
-            if (p != null && dmg > 0) helpers.put(p, dmg);
-        });
-        float total = 0;
-        for (float d : helpers.values()) total += d;
-        ServerPlayer top = null;
-        for (var h : helpers.entrySet()) if (top == null || h.getValue() > helpers.get(top)) top = h.getKey();
-        for (var h : helpers.entrySet()) {
-            var p = h.getKey();
-            double share = share(h.getValue(), total, helpers.size()) * (won ? 1 : 0.5);
+        var helpers = e.helped.paid(server);
+        ServerPlayer top = helpers.isEmpty() ? null : helpers.getFirst().player();
+        for (var h : helpers) {
+            var p = h.player();
+            double share = h.share() * (won ? 1 : 0.5);
             int jewel = (int) Math.round(Math.min(QuestRating.PAY_MAX, jewel(e.rating) * e.kind.pay) * share);
             long xp = Math.round(xp(e.rating) * share);
             com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: " + e.kind.title);
             Progression.addXp(p, xp);
             if (won) Seasons.add(p, SeasonRules.EVENT_MARKS);
+            if (won) com.arcaneguilds.guild.GuildGoals.helped(p);
             if (won) com.arcaneguilds.law.Law.good(p, "Helped against the " + e.kind.title, 15);
             p.sendSystemMessage(Component.literal("[World Event] " + e.kind.title + (won ? " cleared" : " ended")
                     + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
@@ -357,11 +374,9 @@ public final class WorldEvents {
         for (var p : server.getPlayerList().getPlayers()) Quests.changed(p);
     }
 
-    /** A helper's share of the pay: half for showing up and hitting, the other half by their part of the damage. */
+    /** A helper's share of the pay by damage alone. */
     static double share(double mine, double total, int helpers) {
-        if (mine <= 0 || total <= 0) return 0;
-        double fair = total / Math.max(1, helpers);
-        return 0.5 + 0.5 * Math.min(1, mine / fair);
+        return Helpers.share(Helpers.points(mine, total, helpers, 0));
     }
 
     static int jewel(int rating) {
@@ -399,7 +414,7 @@ public final class WorldEvents {
 
     private static String status(Event e) {
         return e.kind.title + " at " + e.at.toShortString() + ", rating " + e.rating + ", wave " + e.waves + "/" + WAVES
-                + ", " + e.foes.size() + " foes left, " + e.damage.size() + " helpers";
+                + ", " + e.foes.size() + " foes left, " + e.helped.size() + " helpers";
     }
 
     static Kind kind(String name, Random rng) {

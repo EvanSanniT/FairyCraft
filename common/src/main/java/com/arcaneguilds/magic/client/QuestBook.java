@@ -57,7 +57,7 @@ public final class QuestBook {
         }
         for (int i = 0; i < chapters.size(); i++) {
             var c = chapters.getCompound(i);
-            if (!c.getBoolean("open")) continue;
+            if (!c.getBoolean("open") || c.getString("kind").equals("trip")) continue;
             var nodes = c.getList("nodes", Tag.TAG_COMPOUND);
             for (int n = 0; n < nodes.size(); n++) if (nodes.getCompound(n).getInt("state") != 3) return c.getString("id");
         }
@@ -336,6 +336,7 @@ public final class QuestBook {
 
     static String heading(String kind) {
         return switch (kind) {
+            case "trip" -> "One trip";
             case "story" -> "Story";
             case "tutorial" -> "How it works";
             case "daily" -> "Daily jobs";
@@ -350,6 +351,7 @@ public final class QuestBook {
         String giver = n.getString("giver");
         out.add(Component.literal("Power rating " + n.getInt("rating") + (giver.isBlank() ? "" : " · from the " + giver))
                 .withStyle(s -> s.withColor(0xaaaaaa)));
+        if (!n.getString("place").isBlank()) out.add(Component.literal("Leads to " + n.getString("place")).withStyle(s -> s.withColor(0x8fd0ff)));
         if (!n.getString("summary").isBlank()) out.add(com.arcaneguilds.core.KeyText.of(n.getString("summary")));
         int state = n.getInt("state");
         if (state != 0) {
@@ -419,7 +421,20 @@ public final class QuestBook {
         }
         log.put("done", done);
         log.put("active", active);
-        receive(com.arcaneguilds.quest.Quests.book(catalog, log, 6));
+        var sample = com.arcaneguilds.quest.Quests.book(catalog, log, 6);
+        var chapters = sample.getList("chapters", Tag.TAG_COMPOUND);
+        if (!chapters.isEmpty()) {    // and a trip: the same quests as one list
+            var trip = chapters.getCompound(0).copy();
+            trip.putString("id", "trip:0");
+            trip.putString("title", "Rosehaven");
+            trip.putString("kind", "trip");
+            trip.putString("summary", "3 quests lead to this part of the world. Fetch them first, then do them all in one trip.");
+            var nodes = trip.getList("nodes", Tag.TAG_COMPOUND);
+            while (nodes.size() > 3) nodes.remove(3);
+            for (int i = 0; i < nodes.size(); i++) for (String key : List.of("requires", "fieldReport", "fieldStart")) nodes.getCompound(i).remove(key);
+            chapters.add(0, trip);
+        }
+        receive(sample);
     }
 
     // ------------------------------------------------------------------ HUD

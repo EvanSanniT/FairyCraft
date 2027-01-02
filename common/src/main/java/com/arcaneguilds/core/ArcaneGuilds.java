@@ -64,6 +64,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.civic.Civic.init();
         com.arcaneguilds.law.Law.init();
         com.arcaneguilds.guild.Wars.init();
+        com.arcaneguilds.guild.GuildGoals.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.quest.WildMobs.attributes();

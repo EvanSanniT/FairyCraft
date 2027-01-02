@@ -186,6 +186,12 @@ public final class CastWorn {
             w = burning;
             move = CastFx.kindling(player.getId());
         }
+        // A Dragon Slayer's form keeps the hands burning, in both of its elements if it has two.
+        var form = LedgerEffects.powerUpAttachment(player.getId());
+        if (form != null && w < .6 && com.arcaneguilds.magic.client.fx.DragonForms.is(form.preset)) {
+            SlayerLimbs.formHand(stack, drawnArm, form, player.tickCount + partial, left, light);
+            return;
+        }
         if (w <= .02 || move == null) return;
         if (SlayerLimbs.slayer(move)) SlayerLimbs.firstPerson(stack, drawnArm, move, w, player.tickCount + partial, left, light);
         String arms = ARMS.get(slug(move.school()));
@@ -199,9 +205,9 @@ public final class CastWorn {
         draw(m, stack, buffers, light, player, move, w, java.util.List.of(b));
     }
 
-    /** Evan (Jan 1): a Fire Dragon Slayer's fists burn whatever they cast, and stay alight for a while after. */
+    /** Evan (Jan 1 and 2): a Slayer's fists burn, spark or freeze whatever they cast, and stay so for a while after. */
     private static boolean burnsOn(MoveDef move) {
-        return move.school().equals("arcaneguilds:fire_dragon_slayer");
+        return SlayerLimbs.slayer(move);
     }
 
     private static void swell(ModelPart part, double w) {

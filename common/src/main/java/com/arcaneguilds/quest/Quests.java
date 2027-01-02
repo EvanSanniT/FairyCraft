@@ -103,6 +103,7 @@ public final class Quests {
         });
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
+        Trips.init();
         FindChests.init();
         Discoveries.init();
         Waysides.init();
@@ -394,6 +395,7 @@ public final class Quests {
         check(p, q);
         changed(p);
         if (Lessons.is(q)) Lessons.prompt(p, q, false);
+        else if (active(p, q.id())) Trips.tell(p, q);
         return true;
     }
 
@@ -556,6 +558,7 @@ public final class Quests {
         var catalog = QuestCatalog.active();
         Lessons.moved(p);
         if (prog[index] >= t.need()) {
+            FriendHelp.step(p, q, t.type());
             int next = current(q, prog);
             if (next < 0) {
                 var turnIn = catalog.npcs().get(q.turnIn());
@@ -791,6 +794,7 @@ public final class Quests {
         }
         active.remove(q.id());
         log.put("active", active);
+        var helpers = FriendHelp.take(log, q.id());
         var c = catalog.chapter(q.chapter());
         Kind kind = c == null ? Kind.SIDE : c.kind();
         boolean repeats = c != null && c.repeats();
@@ -805,8 +809,7 @@ public final class Quests {
         log.put("flags", flags);
         boolean tracked = log.getString("track").equals(q.id()) && log.getString(LEAD).isEmpty();
         if (log.getString("track").equals(q.id())) {
-            var keys = active.getAllKeys();
-            log.putString("track", keys.isEmpty() ? "" : keys.iterator().next());
+            log.putString("track", Trips.nearest(p, log));                     // on to whatever is nearest
         }
         store(p, log);
         var turnIn = catalog.npcs().get(q.turnIn());
@@ -840,6 +843,8 @@ public final class Quests {
         if (themed) jewel = Math.max(jewel, (int) Math.min(QuestRating.PAY_MAX, Math.round(jewel * SeasonRules.THEME_JEWEL)));
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
+        if (!force && (first || repeats)) FriendHelp.pay(p, q, helpers);
+        if (!force && kind != Kind.TUTORIAL && (first || repeats)) com.arcaneguilds.guild.GuildGoals.quest(p);
         if ((first || repeats) && r.jewel() > 0) {
             com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: quest " + q.title());
         }
@@ -893,7 +898,7 @@ public final class Quests {
     /** Members of a guild with a name learn more from quests. */
     private static double guildXp(ServerPlayer p) {
         var g = com.arcaneguilds.guild.GuildData.get(p.server).of(p.getUUID());
-        return g == null ? 1 : 1 + com.arcaneguilds.law.LawRules.guildRank(g.standing()).xpPercent() / 100.0;
+        return g == null ? 1 : 1 + (com.arcaneguilds.law.LawRules.guildRank(g.standing()).xpPercent() + com.arcaneguilds.guild.GuildLevels.xpPercent(g.guildXp)) / 100.0;
     }
 
     /** What a finished quest does for a mage's name. */
@@ -1745,7 +1750,7 @@ public final class Quests {
     }
 
     /** Where the next step happens, null when that is anywhere: a lesson's stop, the nearest of a person, or a place. */
-    private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
+    static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
         var place = spotOf(p, q, at);                                                // a step in the Spirit World: first to the gate that leads there
         var gate = place == null ? null : com.arcaneguilds.world.spirit.SpiritEntrance.towards(p, place.dimension());
         return gate == null ? place : new QuestPlaces.Place(net.minecraft.world.level.Level.OVERWORLD, gate, 3);
@@ -1825,6 +1830,20 @@ public final class Quests {
      * their title, so the road ahead is visible without spoiling it.
      */
     public static CompoundTag book(ServerPlayer p) {
+        var out = plainBook(p);
+        Trips.add(p, log(p), out);
+        return out;
+    }
+
+    /** What a step's place is called, or "". */
+    static String placeName(ServerPlayer p, Quest q, int at) {
+        String name = Rides.name(p.server, at == -1 ? handIn(p, q) : targetPlace(q, at));
+        var spot = name.isEmpty() ? QuestSpots.of(p, q, at) : null;
+        return spot == null ? name : spot.title();
+    }
+
+    /** The book without its trips. */
+    static CompoundTag plainBook(ServerPlayer p) {
         int rating = rating(p);
         boolean dark = com.arcaneguilds.law.Dark.member(p);                     // villains see their own jobs, not other people's requests
         return book(QuestCatalog.active(), log(p), rating, BossRematches.bestMap(p),

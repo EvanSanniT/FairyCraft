@@ -269,6 +269,7 @@
           "lines": [
             "You can chain about four attacks. Then you need a short breath before the next one, and the spell bar counts it down. Small, quick spells take half as much breath.",
             "Dodges, guards and healing never need breath, so use them in the gap. Stronger mages get their breath back sooner.",
+            "Dodge at the last moment, just before a hit lands, and you get one attack back at once.",
             "Armour spells rest for longer than they last, so pick the moment to put them up."
           ]
         },
@@ -626,7 +627,7 @@
           "title": "Playing with friends",
           "lines": [
             "`/party invite <player>` asks someone in. Up to {fact:party_quest} party members within {fact:party_range} blocks share a quest, and each gets the full reward.",
-            "Parties hold up to {fact:party_max} for other things, such as a run in the Dark Cube. Helping a friend with a quest you have done still gives you some XP."
+            "Parties hold up to {fact:party_max} for other things, such as a run in the Dark Cube. Helping a friend with a quest you have done gets you half its Jewel and a quarter of its XP, up to ten times a day."
           ],
           "commands": [
             {"label": "My party", "command": "/party"}
@@ -636,7 +637,7 @@
           "title": "Things that come and go",
           "lines": [
             "- Weekly bounty: one hunt for the whole server, new every Monday. It pays 30,000 to 50,000 Jewels and a Rare armour cache, or vehicle blueprints the first time.",
-            "- World events: every few hours something lands near a player, such as a wild drake or a dark guild. Hit its foes to share the reward, and stay with it: an event ends unpaid when everybody leaves. A busy server gets more of them at once.",
+            "- World events: every few hours something lands near a player, such as a wild drake or a dark guild, and every 60 to 90 minutes while three or more of you are online. Hit its foes, or heal and shield those who do, to share the reward. Stay with it: an event ends unpaid when everybody leaves. A busy server gets more of them at once.",
             "- Seasons: each lasts four weeks. Quests and events give Season Marks, and five tiers pay out.",
             "- Weekly themes make one kind of quest pay more."
           ],
@@ -816,10 +817,10 @@
         {
           "title": "Guild wars",
           "lines": [
-            "A Guild Master challenges another guild with `/war declare <guild>`. The war starts when the other Guild Master accepts.",
+            "A Guild Master challenges another guild with `/war declare <guild>`. The war starts when the other Guild Master accepts. Each puts 10,000 Jewels in a pot for the winner, or as much as you name: `/war declare <guild> 50000`.",
             "- Then both guilds may fight each other anywhere but in safe zones, and break, rob and blow up each other's land. None of it is a crime.",
             "- Your land can only be raided while one of you is online, and for {fact:war_grace} minutes after the last one leaves.",
-            "- The first guild with 50 kills wins. It also ends when one side claims defeat with `/war surrender`, or both type `/war peace`. The winner's name grows. What was broken stays broken."
+            "- The first guild with 50 kills wins. The same player counts once every three minutes. It also ends when one side claims defeat with `/war surrender`, or both type `/war peace`. The winner's name grows. The pot goes to the winner, or back to both if you make peace. What was broken stays broken."
           ],
           "commands": [
             {"label": "Our war", "command": "/war"}
@@ -830,6 +831,8 @@
           "lines": [
             "- A new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it to take requests and hand most of them in. If you had no room for it, `/guild board` gives it to you.",
             "- The guild's own work is on it too: three deliveries every day (new ones at midnight UTC), plus magic jobs and a defense fight.",
+            "- Every week your guild has three goals: monsters, quests and help at events. They count by themselves, and everyone who did their part is paid when one is reached.",
+            "- Guild XP from all of this raises your guild's level. Each level gives a little more: XP from quests, land, and pay for weekly goals.",
             "- Lost it? Craft one from 4 planks, 4 paper and a feather.",
             "- `/port` takes you to Bellwake, your guild's harbour town. Its contracts pay 25,000 to 40,000 Jewels and up to four can go together. `/port home` brings you back."
           ],
@@ -1187,7 +1190,8 @@
         {
           "title": "The Rosehaven Cup",
           "lines": [
-            "A tournament every Saturday at 20:00 UTC. Sign up with `/cup join` in the half hour before. It takes {fact:cup_min} to {fact:cup_max} mages and all fights are fair duels, so anyone can win."
+            "A tournament every Saturday at 20:00 UTC. Sign up with `/cup join` in the half hour before. It takes {fact:cup_min} to {fact:cup_max} mages and all fights are fair duels, so anyone can win.",
+            "A Little Cup runs twice a week too, Wednesday and Friday at 01:00 UTC, which is Tuesday and Thursday evening in America. Three mages are enough, and the prizes are smaller. `/cup` says how long until the next ones."
           ],
           "commands": [
             {"label": "The Cup", "command": "/cup"}

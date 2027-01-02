@@ -165,11 +165,18 @@ final class SlayerLimbs {
     /** The fist in the mage's own view, over the drawn hand. */
     static void firstPerson(PoseStack stack, ModelPart hand, MoveDef move, double w, double age, boolean left, int light) {
         var spots = new ArrayList<Spot>();
-        boolean fire = move.school().equals("arcaneguilds:fire_dragon_slayer");
-        if (fire) fist(stack, hand, left ? 1 : -1, spots);
-        else arm(stack, hand, left ? 1 : -1, spots);
+        fist(stack, hand, left ? 1 : -1, spots);
         var canvas = FxCanvas.begin(new PoseStack().last()).light(FxCanvas.magicLight(light));
-        wrap(canvas, move, spots, w, age, fire ? .5 : .8, !fire);
+        wrap(canvas, move, spots, w, age, .5, false);
+        canvas.end();
+    }
+
+    /** The hand of a mage who holds a Dragon Slayer's form, in their own view. */
+    static void formHand(PoseStack stack, ModelPart hand, PlayerFormLayer.Attachment form, double age, boolean left, int light) {
+        var spots = new ArrayList<Spot>();
+        fist(stack, hand, left ? 1 : -1, spots);
+        var canvas = FxCanvas.begin(new PoseStack().last()).light(FxCanvas.magicLight(light));
+        com.arcaneguilds.magic.client.fx.DragonForms.hand(canvas, spots.stream().map(Spot::at).toList(), form.preset, form.move.school(), left, age);
         canvas.end();
     }
 
@@ -177,15 +184,17 @@ final class SlayerLimbs {
         String[] flames = flames(move);
         int tint = MagicFx.tint(move, (int) age, 0);
         com.arcaneguilds.magic.client.fx.DragonBlaze.clock(age);
+        // Right before the eye the flames stay on the hand: drifting as far as they do in the world, they'd hang in the sky.
+        double hold = scale < 1 ? .38 : 1;
         int each = low ? 2 : spots.size() > 8 ? 3 : 5;
         for (int s = 0; s < spots.size(); s++) {
             var spot = spots.get(s);
             for (int i = 0; i < each; i++) {
                 int seed = s * 7 + i;
                 double t = (age * .085 + MoveShapes.hash(seed, 5)) % 1, a = seed * 2.39996 + age * .11;
-                double r = i == 0 ? 0 : spot.size * .42;
+                double r = i == 0 ? 0 : spot.size * .42 * hold;
                 // The first one sits on the limb, the rest rise off it and burn out.
-                double rise = i == 0 ? 0 : t * spot.size * 1.25;
+                double rise = i == 0 ? 0 : t * spot.size * 1.25 * hold;
                 double size = spot.size * scale * (i == 0 ? 1.15 : 1.05 - .75 * t) * (.45 + .55 * w);
                 float alpha = (float) Math.clamp(w * 1.4 * (i == 0 ? .85 : Math.min(t / .12, (1 - t) / .3)), 0, 1);
                 if (alpha < .05) continue;

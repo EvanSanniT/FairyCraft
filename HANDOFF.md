@@ -1,3 +1,37 @@
+# Dragon Slayer forms and the forms of two elements
+Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("lack luster", "make them damn near perfect")
+
+**Goal:** every Dragon Slayer form looks like the mage became the dragon.
+
+## Done
+- All 13 looks redrawn in `fx/DragonForms` + `fx/DragonFlames`; the old sheet, shell and mesh scales no longer draw for them. Details: docs/magic/dragon-slayer-forms.md.
+- Bench views `FC_BENCH_DRAGON_FORMS`, test `DragonFormsTest`.
+
+## Not done
+- Gemini's branch `magic/dual-forms-looks` tried the three forms of two elements with the old flames; this replaces it.
+- God Slayers, Demonization and Star Dress are unchanged.
+
+# Ten improvements: playing together pays
+Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan (Jan 2, 00:29 and 00:30 UTC)
+
+**Goal:** helping each other pays, something is always going on, and quests need less walking.
+
+## Done
+- `quest/Helpers`: healing others, stopping blows with a shield and shots with a wall count at world events, town attacks and wild lords. 1.5 health bars of care earn the full pay; it never makes anybody else's share smaller.
+- World events every 60 to 90 minutes with three or more online (`WorldEvents.wait`, `sooner`).
+- `quest/FriendHelp`: party mates who did the quest before get half the Jewel and a quarter of the XP, ten times a day.
+- `guild/Wars`: a pot (`/war declare <guild> [jewel]`, 10,000 each by default); the same player counts once every 3 minutes.
+- `guild/GuildGoals`: three weekly goals, on the Quest Board and in `/guild goals`. `guild/GuildLevels`: Guild XP is worth something (quest XP, land, goal pay).
+- `quest/Trips`: the Quest Book groups quests that lead to the same area, and the arrow goes on to the nearest quest when one is finished.
+- A dodge at the last moment gives one attack back (`Casting.threatened`).
+- Every Slayer's fists burn, spark or freeze while casting and 3 s after.
+- `quest/MagicCup`: Little Cups, Wednesday and Friday 01:00 UTC.
+
+## Not done
+- Helpers who are offline when a world event ends still get nothing.
+- Next, in a pull request of its own: the looks of all Dragon Slayer and dual-element forms. Start from `magic/dual-forms-looks`.
+
+
 # Conceptual bugs: wars, events, raids, arrests
 Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("any other conceptual bugs?")
 
