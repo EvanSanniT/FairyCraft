@@ -57,13 +57,24 @@ public final class CrateScreen extends Screen {
         scroll = Math.clamp(scroll, 0, maxScroll);
         int keys = data.getInt("keys");
         var label = data.getBoolean("shut") ? text("shut") : !data.contains("pos") ? text("at_crate") : keys < 1 ? text("no_key") : text("open");
-        var open = new Plate(x + w - 114, y + h - 22, 108, 17, label, () -> {
-            onClose();
-            ClientPayloads.intent("crate", "open|" + kind.id() + "|" + data.getLong("pos"));
-        });
-        open.active = !data.getBoolean("shut") && data.contains("pos") && keys > 0;
+        boolean here = !data.getBoolean("shut") && data.contains("pos") && keys > 0;
+        int many = here ? 52 : 0;
+        var open = new Plate(x + w - 114, y + h - 22, 108 - many, 17, label, () -> use(""));
+        open.active = here;
         addRenderableWidget(open);
+        if (here) {
+            var three = new Plate(x + w - 6 - many + 3, y + h - 22, many - 3, 17, text("open_many", CrateRules.MANY), () -> use("|" + CrateRules.MANY));
+            three.active = keys >= CrateRules.MANY;
+            var tip = text("open_many.tip", CrateRules.MANY, keys);
+            three.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
+            addRenderableWidget(three);
+        }
         addRenderableWidget(new Plate(x + w - 19, y + 4, 15, 15, Component.literal("✕"), this::onClose));
+    }
+
+    private void use(String more) {
+        onClose();
+        ClientPayloads.intent("crate", "open|" + kind.id() + "|" + data.getLong("pos") + more);
     }
 
     private ListTag prizes() {
@@ -120,6 +131,7 @@ public final class CrateScreen extends Screen {
         double sum = 0;
         for (var p : list) sum += ((CompoundTag) p).getDouble("chance");
         if (sum <= 0) py = lines(g, text("complete", Jewels.amount(data.getInt("complete"))).getString(), left, py, room, GREEN) + 4;
+        else py = rarities(g, left, py, room);
         for (int i = 0; i < list.size(); i++, py += ROW) if (g != null && py + ROW > top && py < bottom) row(g, list.getCompound(i), i, py);
         py += 5;
         if (data.getInt("complete") > 0 && sum > 0) py = lines(g, text("no_repeats", Jewels.amount(data.getInt("complete"))).getString(), left, py, room, MUTED) + 5;
@@ -128,6 +140,44 @@ public final class CrateScreen extends Screen {
             py = lines(g, "• " + Component.translatable("crate.arcaneguilds.earn." + kind.id() + "." + i).getString(), left, py, room, MUTED);
         if (kind.fragments) py = lines(g, "• " + text("join", CrateRules.FRAGMENTS).getString(), left, py, room, MUTED);
         return py + 5 - start;
+    }
+
+    /** The chance of each rarity: a bar in their colours, and the numbers under it. Returns where the rows start. */
+    private int rarities(GuiGraphics g, int left, int py, int room) {
+        var list = prizes();
+        double[] chances = new double[list.size()];
+        int[] of = new int[list.size()];
+        for (int i = 0; i < of.length; i++) {
+            chances[i] = list.getCompound(i).getDouble("chance");
+            of[i] = list.getCompound(i).getInt("rarity");
+        }
+        double[] sums = CrateRules.byRarity(chances, of);
+        if (g != null) {
+            g.fill(left - 1, py - 1, left + room + 1, py + 8, 0xff16121f);
+            double at = 0;
+            for (int r = 0; r < sums.length; r++) {
+                int from = left + (int) Math.round(at * room / 100), to = left + (int) Math.round((at += sums[r]) * room / 100);
+                if (sums[r] > 0) g.fill(from, py, Math.max(to, from + 1), py + 7, PrizeArt.rarity(r).color);
+            }
+        }
+        py += 12;
+        int tx = left;
+        for (int r = 0; r < sums.length; r++) {
+            if (sums[r] <= 0) continue;
+            String s = PrizeArt.rarity(r).label + " " + CrateRules.percent(sums[r]);
+            int wide = font.width(s) + 17;
+            if (tx > left && tx + wide - 8 > left + room) {
+                tx = left;
+                py += 11;
+            }
+            if (g != null) {
+                g.fill(tx, py + 1, tx + 6, py + 7, 0xff16121f);
+                g.fill(tx + 1, py + 2, tx + 5, py + 6, PrizeArt.rarity(r).color);
+                g.drawString(font, s, tx + 9, py, INK, false);
+            }
+            tx += wide;
+        }
+        return py + 15;
     }
 
     private int lines(GuiGraphics g, String text, int left, int py, int room, int colour) {
@@ -165,7 +215,7 @@ public final class CrateScreen extends Screen {
         var list = prizes();
         double sum = 0;
         for (var p : list) sum += ((CompoundTag) p).getDouble("chance");
-        int first = top - scroll + 5 + (sum <= 0 ? lines(null, text("complete", Jewels.amount(data.getInt("complete"))).getString(), 0, 0, w - 24, 0) + 4 : 0);
+        int first = top - scroll + 5 + (sum <= 0 ? lines(null, text("complete", Jewels.amount(data.getInt("complete"))).getString(), 0, 0, w - 24, 0) + 4 : rarities(null, 0, 0, w - 24));
         int i = Math.floorDiv(my - first, ROW);
         if (i < 0 || i >= list.size()) return;
         var stack = PrizeArt.stack(list.getCompound(i));

@@ -55,7 +55,7 @@ public final class Crates {
         PlayerEvent.PLAYER_JOIN.register(Crates::login);
         PlayerEvent.PLAYER_QUIT.register(p -> BUSY.remove(p.getUUID()));
         BlockEvent.BREAK.register((level, pos, state, p, xp) ->
-                state.getBlock() instanceof CrateBlock && !(p.isCreative() && p.hasPermissions(2)) ? EventResult.interruptFalse() : EventResult.pass());
+                (state.getBlock() instanceof CrateBlock || state.getBlock() instanceof CratePodiumBlock) && !(p.isCreative() && p.hasPermissions(2)) ? EventResult.interruptFalse() : EventResult.pass());
     }
 
     // ---------------------------------------------------------------- keys and fragments
@@ -304,17 +304,19 @@ public final class Crates {
         return null;
     }
 
-    /** From the page: {@code open|<crate>|<pos>} presses its button, {@code skip} ends the show early. */
+    /** From the page: {@code open|<crate>|<pos>} presses its button, with {@code |3} after it the one that opens three, {@code skip} ends the show early. */
     public static void act(ServerPlayer p, String what) {
         var part = what.split("\\|", -1);
         if (part[0].equals("skip")) {
             BUSY.remove(p.getUUID());
             return;
         }
-        if (!part[0].equals("open") || part.length != 3) return;
+        if (!part[0].equals("open") || part.length != 3 && !(part.length == 4 && part[3].equals("" + CrateRules.MANY))) return;
         var kind = CrateKind.of(part[1]);
         try {
-            if (kind != null) open(p, kind, BlockPos.of(Long.parseLong(part[2])), p.getRandom().nextDouble());
+            if (kind == null) return;
+            var pos = BlockPos.of(Long.parseLong(part[2]));
+            open(p, kind, pos, java.util.stream.DoubleStream.generate(p.getRandom()::nextDouble).limit(part.length == 4 ? CrateRules.MANY : 1).toArray());
         } catch (NumberFormatException ignored) {
             // not something the page sends
         }
@@ -322,39 +324,57 @@ public final class Crates {
 
     /** Opens the crate at {@code pos} with one of the player's keys. Returns the prize's place in the table, -1 for the Jewel of a complete set, or -2 when it stays shut. */
     public static int open(ServerPlayer p, CrateKind kind, BlockPos pos, double roll) {
+        int[] won = open(p, kind, pos, new double[]{roll});
+        return won.length == 0 ? -2 : won[0];
+    }
+
+    /**
+     * Opens it once for each roll, for one key each: all of them or, with too few keys, none. Each roll is its own, with
+     * the same chances; a look won by the first is out of the next. Returns the prizes' places, empty when it stays shut.
+     */
+    public static int[] open(ServerPlayer p, CrateKind kind, BlockPos pos, double[] rolls) {
         var level = p.serverLevel();
         int now = p.server.getTickCount();
-        if (pos.distToCenterSqr(p.position()) > REACH * REACH || !level.isLoaded(pos)
-                || !(level.getBlockState(pos).getBlock() instanceof CrateBlock b) || b.kind != kind) return -2;
-        if (BUSY.getOrDefault(p.getUUID(), 0) > now) return -2;                 // the last one is still playing
+        if (rolls.length == 0 || pos.distToCenterSqr(p.position()) > REACH * REACH || !level.isLoaded(pos)
+                || !(level.getBlockState(pos).getBlock() instanceof CrateBlock b) || b.kind != kind) return new int[0];
+        if (BUSY.getOrDefault(p.getUUID(), 0) > now) return new int[0];         // the last one is still playing
         var table = CrateTables.get(kind);
         String no = busy(p);
         if (no == null && table == null) no = "crate.arcaneguilds.no.shut";
-        if (no == null && keys(p, kind) < 1) no = "crate.arcaneguilds.no.key";
-        if (no != null) {
-            refuse(p, Component.translatable(no));
-            return -2;
+        int have = keys(p, kind);
+        if (no == null && have < 1) no = "crate.arcaneguilds.no.key";
+        if (no != null || have < rolls.length) {
+            refuse(p, no != null ? Component.translatable(no) : Component.translatable("crate.arcaneguilds.no.keys", rolls.length, have));
+            return new int[0];
         }
-        var owned = owned(p);
-        int won = CrateRules.pick(CrateRules.chances(table, owned), roll);
-        var prize = won < 0 ? new CrateRules.Prize("jewel", "", table.complete(), 100, CrateRules.RARE, 0) : table.prizes().get(won);
-        spend(p, kind, true, 1);
-        award(p, kind, prize);
-        BUSY.put(p.getUUID(), now + CrateRules.OPEN_TICKS);
-        CrateData.get(p.server).log(p.getUUID(), new CrateData.Opening(System.currentTimeMillis(), kind.id(), prize.count() + "x " + (prize.isLook() ? prize.look() : prize.item())));
+        int[] won = new int[rolls.length];
+        var lines = new ListTag();
+        for (int i = 0; i < rolls.length; i++) {
+            won[i] = CrateRules.pick(CrateRules.chances(table, owned(p)), rolls[i]);
+            var prize = won[i] < 0 ? new CrateRules.Prize("jewel", "", table.complete(), 100, CrateRules.RARE, 0) : table.prizes().get(won[i]);
+            spend(p, kind, true, 1);
+            award(p, kind, prize);
+            CrateData.get(p.server).log(p.getUUID(), new CrateData.Opening(System.currentTimeMillis(), kind.id(), prize.count() + "x " + (prize.isLook() ? prize.look() : prize.item())));
+            lines.add(line(prize));
+        }
+        BUSY.put(p.getUUID(), now + CrateRules.ticks(rolls.length));
 
         var t = new CompoundTag();
         t.putString("phase", OPENING);
         t.putString("crate", kind.id());
         t.putLong("pos", pos.asLong());
+        t.putInt("times", rolls.length);
         for (var other : level.players())
             if (other != p && pos.distToCenterSqr(other.position()) < SEEN * SEEN) ModNetwork.sendEffect(other, t.copy());
         // only whoever opens it sees what drifts past and what they win
         t.putBoolean("mine", true);
         t.putInt("keys", keys(p, kind));
-        t.put("won", line(prize));
+        t.put("won", lines);
         var reel = new ListTag();
-        for (int i = 0; i < table.prizes().size(); i++) if (i != won) reel.add(line(table.prizes().get(i)));
+        for (int i = 0; i < table.prizes().size(); i++) {
+            int at = i;
+            if (java.util.Arrays.stream(won).noneMatch(w -> w == at)) reel.add(line(table.prizes().get(i)));
+        }
         t.put("reel", reel);
         ModNetwork.sendEffect(p, t);
         return won;

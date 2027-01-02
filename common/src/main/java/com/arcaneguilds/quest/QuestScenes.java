@@ -379,15 +379,23 @@ public final class QuestScenes {
         }
     }
 
-    /** Open ground at some distance, in what is loaded, on nobody's land. With {@code tidy} only at about the same height. */
+    /**
+     * Open ground at some distance, in what is loaded, on nobody's land. With {@code tidy} only at about the same height.
+     * Where there is no ground at all, such as on a great deck or bridge, its floor will do, so that the quest can go on.
+     */
     static @Nullable BlockPos spot(ServerLevel level, BlockPos middle, double from, double to, boolean tidy) {
+        var ground = spot(level, middle, from, to, tidy, true);
+        return ground != null ? ground : spot(level, middle, from, to, tidy, false);
+    }
+
+    private static @Nullable BlockPos spot(ServerLevel level, BlockPos middle, double from, double to, boolean tidy, boolean ground) {
         var r = level.getRandom();
         for (int i = 0; i < 40; i++) {
             double a = r.nextDouble() * Math.PI * 2, d = from + r.nextDouble() * (to - from);
             int x = middle.getX() + (int) Math.round(Math.cos(a) * d), z = middle.getZ() + (int) Math.round(Math.sin(a) * d);
             if (!level.hasChunk(x >> 4, z >> 4)) continue;
             var at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-            if (Math.abs(at.getY() - middle.getY()) > (tidy ? 5 : 8 + d / 5) || !QuestWorld.standable(level, at) || QuestWorld.calm(level, at)
+            if (Math.abs(at.getY() - middle.getY()) > (tidy ? 5 : 8 + d / 5) || !QuestWorld.standable(level, at) || ground && com.arcaneguilds.world.Ground.building(level, at) || QuestWorld.calm(level, at)
                     || Land.claimOwner(level, at) != null || Land.zoneType(level, at) != null) continue;
             return at;
         }

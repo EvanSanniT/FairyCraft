@@ -207,7 +207,11 @@ public final class QuestGen {
             Foe.of("vulcan", "Vulcans", 1.6), Foe.of("doscadon", "Doscadons", 1.35), Foe.of("weretiger", "Weretigers", 1.7),
             Foe.of("golem", "Golems", 1.6), Foe.of("sand_beast", "Sand Beasts", 1.5), Foe.of("wyvern", "Wyverns", 1.5),
             Foe.of("dire_wolf", "Dire Wolves", 2), Foe.of("giant_scorpion", "Giant Scorpions", 1.7), Foe.of("horned_toad", "Horned Toads", 1.8), Foe.of("reef_crab", "Reef Crabs", 1.7),
-            Foe.of("mandragora", "Mandragoras", 1.8), Foe.of("iron_boar", "Iron Boars", 1.7), Foe.of("crystal_beetle", "Crystal Beetles", 1.6), Foe.of("ogre", "Ogres", 1.4));
+            Foe.of("mandragora", "Mandragoras", 1.8), Foe.of("iron_boar", "Iron Boars", 1.7), Foe.of("crystal_beetle", "Crystal Beetles", 1.6), Foe.of("ogre", "Ogres", 1.4),
+            // Not the Rune Sentry, which never leaves its place, and not the peaceful ones.
+            Foe.of("powder_imp", "Powder Imps", 1.8), Foe.of("mana_leech", "Mana Leeches", 2.2), Foe.of("bone_piper", "Bone Pipers", 1.5), Foe.of("cinder_wraith", "Cinder Wraiths", 1.6),
+            Foe.of("prism_spinner", "Prism Spinners", 1.6), Foe.of("veil_strider", "Veil Striders", 1.4), Foe.of("hollow_mail", "Hollow Mails", 1.4), Foe.of("dust_djinn", "Dust Djinns", 1.5),
+            Foe.of("lantern_lurker", "Lantern Lurkers", 1.5));
     /** Dark guilds and other crooks. */
     static final List<Foe> CROOKS = List.of(Foe.of("bandit", "Bandits", 1.3), Foe.mage("eisenwald_grunt", "sword", "Eisenwald Thugs", "wind_mail"),
             Foe.mage("cult_raider", "axe", "Naked Mummy Thieves", "brawler"), Foe.mage("ogre_collector", "", "Debt Collectors", "brawler"),

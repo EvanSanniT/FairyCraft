@@ -5,6 +5,8 @@
     "minecraft:vex",
     "minecraft:blaze",
     "arcaneguilds:harpy",
-    "arcaneguilds:wyvern"
+    "arcaneguilds:wyvern",
+    "arcaneguilds:cinder_wraith",
+    "arcaneguilds:frost_moth"
   ]
 }

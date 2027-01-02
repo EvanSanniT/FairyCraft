@@ -279,6 +279,8 @@ public final class ClientEvents {
         dev.architectury.event.events.client.ClientLifecycleEvent.CLIENT_SETUP.register(mc -> {
             dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(
                     com.arcaneguilds.crate.CrateRegistry.BLOCK_ENTITY.get(), CrateRenderer::new);
+            dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(
+                    com.arcaneguilds.crate.CrateRegistry.PODIUM_ENTITY.get(), CratePodiumRenderer::new);
             for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values())
                 dev.architectury.registry.item.ItemPropertiesRegistry.register(
                         com.arcaneguilds.core.registry.ModRegistry.FAIRY_ARMOUR.get(slot).get(),

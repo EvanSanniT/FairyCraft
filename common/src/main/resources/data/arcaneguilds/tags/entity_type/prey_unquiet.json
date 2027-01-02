@@ -3,6 +3,10 @@
   "values": [
     "#minecraft:undead",
     "arcaneguilds:dark_mage",
-    "arcaneguilds:golem"
+    "arcaneguilds:golem",
+    "arcaneguilds:hollow_mail",
+    "arcaneguilds:bone_piper",
+    "arcaneguilds:veil_strider",
+    "arcaneguilds:cinder_wraith"
   ]
 }

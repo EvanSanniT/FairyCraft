@@ -611,8 +611,8 @@ public final class Trials {
         for (int i = 0; i < count; i++) {
             double angle = (i / (double) count) * Math.PI * 2.0 + wave * 0.5;
             Vec3 rough = s.centre.add(Math.cos(angle) * 10.0, 0, Math.sin(angle) * 10.0);
-            BlockPos ground = s.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(rough));
-            Vec3 at = new Vec3(ground.getX() + 0.5, Math.abs(ground.getY() - s.centre.y) <= 6 ? ground.getY() : s.centre.y, ground.getZ() + 0.5);
+            BlockPos ground = com.arcaneguilds.world.Ground.settle(s.level, BlockPos.containing(rough));
+            Vec3 at = ground.getBottomCenter();
             Mob foe = switch ((wave + i) % 3) {
                 case 1 -> WildMobs.beast(WildBeast.Kind.GOBLIN).create(s.level);
                 case 2 -> WildMobs.DARK_MAGE.get().create(s.level);

@@ -135,8 +135,8 @@ public final class Raid {
 
     private static void place(ServerLevel level, Entity e, BlockPos hangar, double angle, double r) {
         int x = (int) Math.floor(hangar.getX() + 0.5 + Math.cos(angle) * r), z = (int) Math.floor(hangar.getZ() + 0.5 + Math.sin(angle) * r);
-        int y = Math.max(hangar.getY(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
-        e.moveTo(x + 0.5, y, z + 0.5, (float) Math.toDegrees(angle) + 90, 0);
+        var at = com.arcaneguilds.world.Ground.settle(level, new BlockPos(x, hangar.getY(), z));       // on the hangar's own floor, not on its roof
+        e.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(angle) + 90, 0);
         e.addTag(PROP_TAG);
         level.addFreshEntity(e);
     }

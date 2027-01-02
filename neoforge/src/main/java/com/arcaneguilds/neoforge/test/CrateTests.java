@@ -96,6 +96,43 @@ public class CrateTests {
         h.succeed();
     }
 
+    /** Brad (Jan 2 2027): three at once, for three keys. */
+    @GameTest(template = "empty", batch = "crate_1b", timeoutTicks = 100)
+    public static void threeAtOnceTakeExactlyThreeKeys(GameTestHelper h) {
+        var p = player(h);
+        var pos = crate(h, CrateKind.RARE);
+        int gems = first(CrateKind.RARE, r -> r.item().equals("minecraft:diamond")), money = first(CrateKind.RARE, CrateRules.Prize::jewel);
+        double[] rolls = {roll(CrateKind.RARE, gems), roll(CrateKind.RARE, money), roll(CrateKind.RARE, gems)};
+        Crates.giveKeys(p.server, p.getUUID(), CrateKind.RARE, 2);
+        h.assertTrue(Crates.open(p, CrateKind.RARE, pos, rolls).length == 0 && Crates.keys(p, CrateKind.RARE) == 2, "two keys aren't enough, and stay");
+        Crates.giveKeys(p.server, p.getUUID(), CrateKind.RARE, 3);
+        long before = Jewels.balance(p.server, p.getUUID());
+        int[] won = Crates.open(p, CrateKind.RARE, pos, rolls);
+        var table = CrateTables.get(CrateKind.RARE).prizes();
+        h.assertTrue(java.util.Arrays.equals(won, new int[]{gems, money, gems}), "each roll picks its own prize");
+        h.assertTrue(Crates.keys(p, CrateKind.RARE) == 2, "three keys are gone, not more");
+        h.assertTrue(p.getInventory().countItem(Items.DIAMOND) == 2 * table.get(gems).count()
+                && Jewels.balance(p.server, p.getUUID()) == before + table.get(money).count(), "and all three prizes are there");
+        h.assertTrue(CrateData.get(p.server).log(p.getUUID()).size() == 3, "each is in the log");
+        h.assertTrue(Crates.open(p, CrateKind.RARE, pos, 0) == -2, "and the next waits until it has played");
+        Crates.act(p, "skip");
+        for (String bad : new String[]{"|4", "|0", "|-3", "|x", "|", "|3|3"}) Crates.act(p, "open|rare|" + pos.asLong() + bad);
+        h.assertTrue(Crates.keys(p, CrateKind.RARE) == 2, "nobody asks for another number");
+        Crates.act(p, "open|rare|" + pos.asLong() + "|3");
+        h.assertTrue(Crates.keys(p, CrateKind.RARE) == 2, "the button needs three keys too");
+        Crates.giveKeys(p.server, p.getUUID(), CrateKind.RARE, 1);
+        Crates.act(p, "open|rare|" + pos.asLong() + "|3");
+        // a prize can itself be a key, but never of this crate
+        h.assertTrue(Crates.keys(p, CrateKind.RARE) == 0, "and takes them");
+        Crates.act(p, "skip");
+
+        var trunk = crate(h, CrateKind.COSMETIC);
+        Crates.giveKeys(p.server, p.getUUID(), CrateKind.COSMETIC, 3);
+        int[] looks = Crates.open(p, CrateKind.COSMETIC, trunk, new double[]{0, 0, 0});
+        h.assertTrue(looks.length == 3 && looks[0] != looks[1] && looks[1] != looks[2] && looks[0] != looks[2], "the trunk repeats no look among the three");
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "crate_2", timeoutTicks = 100)
     public static void onlyAtTheRightCrateAndOnlyWithYourOwnKey(GameTestHelper h) {
         var p = player(h);
@@ -240,6 +277,33 @@ public class CrateTests {
         for (var tag : new String[]{"wither_immune", "dragon_immune"})
             h.assertTrue(CrateRegistry.BLOCKS.get(CrateKind.EPIC).get().defaultBlockState().is(net.minecraft.tags.TagKey.create(
                     net.minecraft.core.registries.Registries.BLOCK, ResourceLocation.withDefaultNamespace(tag))), tag);
+        h.succeed();
+    }
+
+    /** Every crate has its own podium: a full block that carries the crate, which players can neither place nor break. */
+    @GameTest(template = "empty", batch = "crate_7", timeoutTicks = 100)
+    public static void everyCrateHasItsPodium(GameTestHelper h) {
+        var p = player(h);
+        var console = p.server.createCommandSourceStack().withSuppressedOutput();
+        for (var kind : CrateKind.values()) {
+            p.getInventory().clearContent();
+            p.server.getCommands().performPrefixedCommand(console, "/crate podium " + p.getGameProfile().getName() + " " + kind.id());
+            var item = CrateRegistry.PODIUM_ITEMS.get(kind).get();
+            h.assertTrue(p.getInventory().countItem(item) == 1, "staff can give the podium of " + kind);
+            h.setBlock(AT, net.minecraft.world.level.block.Blocks.AIR);
+            var ground = h.absolutePos(AT.below());
+            h.setBlock(AT.below(), net.minecraft.world.level.block.Blocks.STONE);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+            item.useOn(new net.minecraft.world.item.context.UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(ground.above().getBottomCenter(), net.minecraft.core.Direction.UP, ground, false)));
+            h.assertBlockNotPresent(CrateRegistry.PODIUMS.get(kind).get(), AT);
+            h.setBlock(AT, CrateRegistry.PODIUMS.get(kind).get());
+            var state = h.getBlockState(AT);
+            h.assertTrue(h.getLevel().getBlockEntity(h.absolutePos(AT)) != null && state.isFaceSturdy(h.getLevel(), h.absolutePos(AT), net.minecraft.core.Direction.UP),
+                    "it is drawn, and a crate stands on it");
+            p.gameMode.destroyBlock(h.absolutePos(AT));
+            h.assertBlockPresent(CrateRegistry.PODIUMS.get(kind).get(), AT);
+        }
+        p.getInventory().clearContent();
         h.succeed();
     }
 

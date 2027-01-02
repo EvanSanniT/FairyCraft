@@ -307,11 +307,13 @@ public final class QuestWorld {
         QUEUE.clear();
         NOTES.clear();
         GROUND.clear();
+        LOOKED.clear();
         by = null;
     }
 
     private static void tick(MinecraftServer server) {
         if (hub) HubSigns.tick(server);
+        if (server.getTickCount() % 200 == 0) down(server);
         if (server.getTickCount() == 100 && QUEUE.isEmpty() && Data.get(server).running) {
             LOG.info("Going on with the quest world setup");
             start(server, null);
@@ -510,6 +512,37 @@ public final class QuestWorld {
         }
     }
 
+    private static final java.util.Set<String> LOOKED = new java.util.HashSet<>();
+
+    /**
+     * Earlier versions looked for the highest block, so people and places they had to find ground for can be on a roof.
+     * Once somebody is near, each comes down to the ground beside it. Spots on a landmark's own plan and those staff set stay.
+     */
+    public static void down(MinecraftServer server) {
+        if (busy()) return;
+        for (var e : List.copyOf(Data.get(server).ours.entrySet())) {
+            String spot = e.getKey();
+            var pos = e.getValue().pos;
+            var level = server.getLevel(e.getValue().dim);
+            if (LOOKED.contains(spot) || level == null || level.dimension() == SpiritWorld.LEVEL || !level.isPositionEntityTicking(pos)
+                    || !level.hasChunksAt(pos.offset(-24, 0, -24), pos.offset(24, 0, 24))) continue;
+            LOOKED.add(spot);
+            var place = QuestPlaces.of(server).get(spot);
+            if (place == null || place.dimension() != e.getValue().dim || !place.pos().closerThan(pos, 3) || planned(server, level, spot)
+                    || !com.arcaneguilds.world.Ground.building(level, pos)) continue;
+            var ground = stand(level, pos, 24, true);
+            if (ground == null || com.arcaneguilds.world.Ground.building(level, ground)) continue;
+            LOG.info("{} stood on a building at {} and is now at {}", spot, pos.toShortString(), ground.toShortString());
+            forget(server, spot);
+            put(level, spot, ground, place.radius(), 180);
+        }
+    }
+
+    /** Whether a spot stands where a landmark's or the hub map's plan has it, not where ground was found for it. */
+    private static boolean planned(MinecraftServer server, ServerLevel level, String spot) {
+        return level.dimension() == Level.OVERWORLD && (hub || sites(server).values().stream().anyMatch(s -> s.spots().contains(spot)));
+    }
+
     // ---- one spot ----
 
     private static @Nullable Spot realmSpot(MinecraftServer server, String spot) {
@@ -603,7 +636,8 @@ public final class QuestWorld {
     /** The nearest block to stand on round a spot: solid below, two free blocks, not water. Null when there is none. */
     static @Nullable BlockPos stand(ServerLevel level, BlockPos want, int radius, boolean surface) {
         BlockPos best = null;
-        double least = Double.MAX_VALUE;
+        double least = Double.MAX_VALUE, leastRoof = Double.MAX_VALUE;
+        boolean roof = true;
         for (int dx = -radius; dx <= radius; dx++)
             for (int dz = -radius; dz <= radius; dz++) {
                 double flat = dx * dx + dz * dz;
@@ -614,9 +648,16 @@ public final class QuestWorld {
                         p = p.atY(Math.min(p.getY(), Edolas.ISLAND_BAND_BOTTOM - 1));
                         while (p.getY() > level.getSeaLevel() && !standable(level, p)) p = p.below();
                     }
+                    // on top of a building only when there is no ground anywhere near
                     if (p.getY() > level.getMinBuildHeight() + 1 && standable(level, p)) {
+                        boolean top = com.arcaneguilds.world.Ground.building(level, p);
+                        if (top && (best != null && !roof || flat >= leastRoof)) continue;
+                        if (top) leastRoof = flat;
+                        else {
+                            least = flat;
+                            roof = false;
+                        }
                         best = p;
-                        least = flat;
                     }
                     continue;
                 }
@@ -1206,7 +1247,7 @@ public final class QuestWorld {
     }
 
     /** Terrain and what grows on it. Anything else was put there by a player or a structure. */
-    static boolean natural(BlockState s) {
+    public static boolean natural(BlockState s) {
         if (s.isAir() || s.canBeReplaced() || s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) return true;
         if (s.hasBlockEntity()) return false;
         if (s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.TERRACOTTA)

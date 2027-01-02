@@ -35,8 +35,10 @@ public final class AuctionHouse {
     private static final int GOLD = 0xE8B84A;
 
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("ahs").then(Commands.argument("text", StringArgumentType.greedyString()).executes(c ->
+                search(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "text")))));
         dispatcher.register(Commands.literal("ah")
-                .executes(c -> open(c.getSource().getPlayerOrException(), "", false))
+                .executes(c -> open(c.getSource().getPlayerOrException(), AuctionMenu.Screen.MAIN))
                 .then(Commands.literal("sell")
                         .executes(c -> {
                             c.getSource().sendFailure(Component.literal(
@@ -49,8 +51,9 @@ public final class AuctionHouse {
                                         sell(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "price"),
                                                 IntegerArgumentType.getInteger(c, "count")) ? 1 : 0))))
                 .then(Commands.literal("search").then(Commands.argument("text", StringArgumentType.greedyString()).executes(c ->
-                        open(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "text"), false))))
-                .then(Commands.literal("listings").executes(c -> open(c.getSource().getPlayerOrException(), "", true)))
+                        search(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "text")))))
+                .then(Commands.literal("listings").executes(c -> open(c.getSource().getPlayerOrException(), AuctionMenu.Screen.MANAGE)))
+                .then(Commands.literal("bids").executes(c -> open(c.getSource().getPlayerOrException(), AuctionMenu.Screen.BIDS)))
                 .then(Commands.literal("help").executes(c -> {
                     c.getSource().sendSuccess(AuctionHouse::help, false);
                     return 1;
@@ -64,13 +67,14 @@ public final class AuctionHouse {
         return Component.literal("Auction house").withStyle(s -> s.withColor(GOLD).withBold(true))
                 .append(Component.literal("""
 
-                        /ah: browse and buy
+                        /ah: browse, bid, and put items up
                         /ah sell <price>: sell the whole stack in your hand (500, 10k and 1.5m all work)
                         /ah sell <price> <count>: sell only some of it, <price> for the lot
-                        /ah search <text>: find an item or a seller
-                        /ah listings: your own listings; click one to take it back""")
+                        /ah search <text> or /ahs <text>: find an item or a seller
+                        /ah listings: your own listings
+                        /ah bids: what you bid on and what you won""")
                         .withStyle(s -> s.withColor(ChatFormatting.WHITE).withBold(false)))
-                .append(Component.literal("\nListings last " + AuctionRules.DURATION / AuctionRules.HOUR + " hours, up to "
+                .append(Component.literal("\nListings last up to " + AuctionRules.DURATION / AuctionRules.HOUR + " hours, up to "
                         + AuctionRules.MAX_LISTINGS + " at a time, and up to " + AuctionRules.TOP_LISTINGS + " as your mage rank grows.").withStyle(s -> s.withColor(ChatFormatting.GRAY).withBold(false)));
     }
 
@@ -90,26 +94,56 @@ public final class AuctionHouse {
         return AuctionRules.maxListings(magic.level(), magic.prestige());
     }
 
-    private static int open(ServerPlayer p, String search, boolean mine) {
+    private static int open(ServerPlayer p, AuctionMenu.Screen screen) {
+        return open(p, new AuctionMenu.State(), screen) ? 1 : 0;
+    }
+
+    private static int search(ServerPlayer p, String text) {
+        var state = new AuctionMenu.State();
+        state.search(text);
+        return open(p, state, AuctionMenu.Screen.BROWSER) ? 1 : 0;
+    }
+
+    /** Opens a screen of the auction house, in place of the one that is open. */
+    static boolean open(ServerPlayer p, AuctionMenu.State state, AuctionMenu.Screen screen) {
         String no = busy(p);
         if (no != null) {
             refuse(p, no);
-            return 0;
+            return false;
         }
-        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new AuctionMenu(id, inv, p, search, mine),
-                Component.literal("Auction House")));
-        return 1;
+        settle(p.server);
+        // without telling the client to close first: its mouse would jump to the middle with every click
+        p.doCloseContainer();
+        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new AuctionMenu(id, inv, p, state, screen), Component.literal(screen.title(state))));
+        return true;
+    }
+
+    /** Asks for a line of text in an anvil, then carries on with it. */
+    static void ask(ServerPlayer p, String title, String start, java.util.function.Function<String, String> check, java.util.function.Consumer<String> then) {
+        p.doCloseContainer();
+        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new AuctionInput(id, inv, p, start, check, then), Component.literal(title)));
     }
 
     /** {@code /ah sell}: {@code count} 0 sells the whole held stack. The price is for everything listed together. */
     public static boolean sell(ServerPlayer p, String typedPrice, int count) {
-        AuctionData data = AuctionData.get(p.server);
-        ItemStack held = p.getMainHandItem();
         long price = AuctionRules.parsePrice(typedPrice);
+        if (price < 0 && busy(p) == null && !p.isCreative()) {
+            refuse(p, "\"" + typedPrice + "\" isn't a price. " + PRICES);
+            return false;
+        }
+        return list(p, p.getMainHandItem(), count, price, true, AuctionRules.DURATION);
+    }
+
+    static final String PRICES = "Use whole Jewels from " + LandRules.jewels(AuctionRules.MIN_PRICE) + " to " + LandRules.jewels(AuctionRules.MAX_PRICE)
+            + ", like 500, 10k or 1.5m.";
+
+    /** Puts {@code count} (0 for all) of a stack the player carries up for sale: {@code bin} at a price, or as an auction from it. */
+    static boolean list(ServerPlayer p, ItemStack held, int count, long price, boolean bin, long duration) {
+        AuctionData data = AuctionData.get(p.server);
+        settle(p.server);
         String no = busy(p);
         if (no == null && p.isCreative()) no = "You can't sell items in creative mode.";
-        if (no == null && price < 0) no = "\"" + typedPrice + "\" isn't a price. Use whole Jewels from "
-                + LandRules.jewels(AuctionRules.MIN_PRICE) + " to " + LandRules.jewels(AuctionRules.MAX_PRICE) + ", like 500, 10k or 1.5m.";
+        if (no == null && (price < AuctionRules.MIN_PRICE || price > AuctionRules.MAX_PRICE)) no = "Set a price first. " + PRICES;
         if (no == null) no = AuctionItems.refusal(held, p.registryAccess());
         if (no == null && count > held.getCount()) no = "You are only holding " + held.getCount() + ".";
         if (no == null && data.of(p.getUUID()).size() >= maxListings(p))
@@ -119,10 +153,10 @@ public final class AuctionHouse {
             return false;
         }
         ItemStack sold = held.split(count <= 0 ? held.getCount() : count);
-        data.add(p.getUUID(), p.getGameProfile().getName(), sold, price, System.currentTimeMillis() + AuctionRules.DURATION);
+        data.add(p.getUUID(), p.getGameProfile().getName(), sold, price, System.currentTimeMillis() + duration, bin);
         p.inventoryMenu.broadcastChanges();
-        tell(p, Component.literal("Listed ").append(name(sold)).append(" for " + LandRules.jewels(price)
-                + ". It stays up for " + AuctionRules.DURATION / AuctionRules.HOUR + " hours; /ah listings takes it back."));
+        tell(p, Component.literal("Listed ").append(name(sold)).append((bin ? " for " : " with bids from ")
+                + LandRules.jewels(price) + ". It stays up for " + AuctionRules.duration(duration) + "; /ah listings takes it back" + (bin ? "." : " while nobody has bid.")));
         p.playNotifySound(SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, .6f, 1);
         return true;
     }
@@ -134,6 +168,7 @@ public final class AuctionHouse {
         var l = data.get(id);
         String no = busy(p);
         if (no == null && (l == null || l.expired(System.currentTimeMillis()))) no = "Someone got there first: that listing is gone.";
+        if (no == null && !l.bin()) no = "That is an auction: bid on it instead.";
         if (no == null && l.seller().equals(p.getUUID())) no = "That is your own listing. Take it back from My listings.";
         if (no == null && !AuctionItems.fits(p.getInventory(), l.stack())) no = "Make room in your inventory first.";
         if (no == null && Jewels.balance(server, p.getUUID()) < l.price())
@@ -164,12 +199,89 @@ public final class AuctionHouse {
         return true;
     }
 
-    /** Hands a seller's own listing back, whether or not it has expired. */
+    /**
+     * Bids on an auction. The Jewels are taken at once and held here; whoever led before gets theirs back at once, also
+     * when they are away. Raising your own bid costs only the difference.
+     */
+    public static boolean bid(ServerPlayer p, int id, long amount) {
+        MinecraftServer server = p.server;
+        AuctionData data = AuctionData.get(server);
+        var l = data.get(id);
+        long now = System.currentTimeMillis();
+        String no = busy(p);
+        if (no == null && (l == null || l.expired(now))) no = "That auction is over.";
+        if (no == null && l.bin()) no = "That is for sale at its price, not for bids.";
+        if (no == null && l.seller().equals(p.getUUID())) no = "You can't bid on your own auction.";
+        if (no == null && amount > AuctionRules.MAX_PRICE) no = "Bids go up to " + LandRules.jewels(AuctionRules.MAX_PRICE) + ".";
+        if (no == null && (amount < l.nextBid() || l.top() != null && amount <= l.top().amount())) no = "Someone bid in the meantime. Bid at least " + LandRules.jewels(l.nextBid()) + ".";
+        var before = no == null ? l.top() : null;
+        boolean own = before != null && before.who().equals(p.getUUID());
+        long cost = no == null ? own ? amount - before.amount() : amount : 0;
+        if (no == null && Jewels.balance(server, p.getUUID()) < cost)
+            no = "That bid takes " + LandRules.jewels(cost) + "; you have " + LandRules.jewels(Jewels.balance(server, p.getUUID())) + ".";
+        String what = no == null ? l.count() + "x " + l.stack().getHoverName().getString() : "";
+        if (no == null && !Jewels.charge(server, p.getUUID(), cost, "FairyCraft: bid on " + what + " from " + l.sellerName()))
+            no = "The payment didn't go through. Nothing was taken.";
+        if (no != null) {
+            refuse(p, no);
+            return false;
+        }
+        data.bid(l, new AuctionData.Bid(p.getUUID(), p.getGameProfile().getName(), amount, now));
+        if (before != null && !own) {
+            Jewels.pay(server, before.who(), before.amount(), "FairyCraft: outbid on " + what);
+            ServerPlayer out = server.getPlayerList().getPlayer(before.who());
+            if (out != null) {
+                tell(out, Component.literal(p.getGameProfile().getName() + " outbid you on ").append(name(l.stack())).append(" with "
+                        + LandRules.jewels(amount) + ". Your " + LandRules.jewels(before.amount()) + " are back. /ah bids"));
+                out.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, .6f, .8f);
+            }
+        }
+        tell(p, Component.literal("You bid " + LandRules.jewels(amount) + " on ").append(name(l.stack())).append(". If you are outbid, it comes back to you."));
+        p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, .6f, 1);
+        ServerPlayer seller = server.getPlayerList().getPlayer(l.seller());
+        if (seller != null) tell(seller, Component.literal(p.getGameProfile().getName() + " bid " + LandRules.jewels(amount) + " on your ").append(name(l.stack())).append("."));
+        return true;
+    }
+
+    /** Pays the sellers of auctions that have ended with a bid. Looked at when anyone uses the auction house or joins. */
+    static void settle(MinecraftServer server) {
+        AuctionData data = AuctionData.get(server);
+        for (var l : data.settle(System.currentTimeMillis())) {
+            var top = l.top();
+            Jewels.pay(server, l.seller(), top.amount(), "FairyCraft: auctioned " + l.count() + "x " + l.stack().getHoverName().getString() + " to " + top.name());
+            ServerPlayer seller = server.getPlayerList().getPlayer(l.seller()), winner = server.getPlayerList().getPlayer(top.who());
+            if (seller == null) data.soldWhileAway(l.seller(), top.amount());
+            else tell(seller, Component.literal(top.name() + " won your auction of ").append(name(l.stack())).append(" for " + LandRules.jewels(top.amount()) + "."));
+            if (winner != null) tell(winner, Component.literal("You won ").append(name(l.stack())).append(" for " + LandRules.jewels(top.amount()) + ". Collect with /ah bids."));
+        }
+    }
+
+    /** Hands the winner of an auction their item. */
+    public static boolean collect(ServerPlayer p, int id) {
+        settle(p.server);
+        AuctionData data = AuctionData.get(p.server);
+        var l = data.get(id);
+        String no = busy(p);
+        if (no == null && (l == null || !l.settled() || !l.leads(p.getUUID()))) no = "There is nothing to collect there.";
+        if (no == null && !AuctionItems.fits(p.getInventory(), l.stack())) no = "Make room in your inventory first.";
+        if (no != null) {
+            refuse(p, no);
+            return false;
+        }
+        data.remove(id);
+        give(p, l.stack());
+        tell(p, Component.literal("Collected ").append(name(l.stack())).append("."));
+        p.playNotifySound(SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .6f, 1);
+        return true;
+    }
+
+    /** Hands a seller's own listing back, whether or not it has expired; not once it has a bid. */
     public static boolean takeBack(ServerPlayer p, int id) {
         AuctionData data = AuctionData.get(p.server);
         var l = data.get(id);
         String no = busy(p);
         if (no == null && (l == null || !l.seller().equals(p.getUUID()))) no = "That listing is gone: it was sold or taken back.";
+        if (no == null && !l.bids().isEmpty()) no = "Someone has bid on that, so it runs to its end.";
         if (no == null && !AuctionItems.fits(p.getInventory(), l.stack())) no = "Make room in your inventory first.";
         if (no != null) {
             refuse(p, no);
@@ -193,6 +305,12 @@ public final class AuctionHouse {
             src.sendFailure(Component.literal("There is no live listing #" + id + "."));
             return 0;
         }
+        if (l.top() != null) {
+            Jewels.pay(src.getServer(), l.top().who(), l.top().amount(), "FairyCraft: auction taken down");
+            ServerPlayer bidder = src.getServer().getPlayerList().getPlayer(l.top().who());
+            if (bidder != null) tell(bidder, Component.literal("Staff took down the auction of ").append(name(l.stack())).append(". Your "
+                    + LandRules.jewels(l.top().amount()) + " are back."));
+        }
         src.sendSuccess(() -> Component.literal("Took down listing #" + id + " (").append(name(l.stack())).append(") by "
                 + l.sellerName() + ". They can collect the item with /ah listings."), true);
         ServerPlayer seller = src.getServer().getPlayerList().getPlayer(l.seller());
@@ -203,6 +321,7 @@ public final class AuctionHouse {
 
     /** On joining: what sold while they were away, and anything waiting to be collected. */
     public static void login(ServerPlayer p) {
+        settle(p.server);
         AuctionData data = AuctionData.get(p.server);
         var sales = data.takeSales(p.getUUID());
         if (sales != null) tell(p, Component.literal("While you were away, " + sales.count() + (sales.count() == 1 ? " auction" : " auctions")
@@ -211,6 +330,8 @@ public final class AuctionHouse {
         long ended = data.of(p.getUUID()).stream().filter(l -> l.expired(now)).count();
         if (ended > 0) tell(p, Component.literal(ended + (ended == 1 ? " auction" : " auctions")
                 + " ended without a buyer. Collect with /ah listings."));
+        long won = data.bidOn(p.getUUID(), now).stream().filter(AuctionData.Listing::settled).count();
+        if (won > 0) tell(p, Component.literal("You won " + won + (won == 1 ? " auction" : " auctions") + ". Collect with /ah bids."));
     }
 
     /**
@@ -232,7 +353,7 @@ public final class AuctionHouse {
         p.sendSystemMessage(text.withStyle(s -> s.withColor(GOLD)));
     }
 
-    private static void refuse(ServerPlayer p, String why) {
+    static void refuse(ServerPlayer p, String why) {
         p.sendSystemMessage(Component.literal(why).withStyle(ChatFormatting.RED));
         p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, .6f, 1);
     }

@@ -52,12 +52,12 @@ class BestiaryRulesTest {
                     var entry = el.getAsJsonObject();
                     int w = entry.get("weight").getAsInt();
                     sum += w;
-                    if (entry.has("name") && entry.get("name").getAsString().endsWith(":"
-                            + species.drop().toLowerCase(Locale.ROOT).replace(' ', '_'))) weight += w;
+                    if (entry.has("name") && entry.get("name").getAsString().replace("disc_fragment_5", "disc_fragment")
+                            .endsWith(":" + species.drop().toLowerCase(Locale.ROOT).replace(' ', '_'))) weight += w;
                 }
                 assertEquals(sum * species.perThousand(), weight * 1000, path);
             }
         }
-        assertEquals(21, ids.size());
+        assertEquals(33, ids.size());
     }
 }

@@ -15,6 +15,12 @@ public final class CrateRules {
     public static final int FRAGMENTS = 12;
     /** How long an opening lasts, in ticks. The prize is already the player's when it starts. */
     public static final int OPEN_TICKS = 84;
+    /** Keys, and crates, in one big opening (Brad, Jan 2 2027), and how much longer it shows its prizes. */
+    public static final int MANY = 3, MANY_TICKS = 30;
+
+    public static int ticks(int openings) {
+        return openings > 1 ? OPEN_TICKS + MANY_TICKS : OPEN_TICKS;
+    }
     public static final int LOG_SIZE = 20;
     /** Chances are read to a hundredth of a percent. */
     static final double SLACK = .005;
@@ -109,6 +115,13 @@ public final class CrateRules {
             left += out[i] = p.chance();
         }
         if (left > 0) for (int i = 0; i < out.length; i++) out[i] = out[i] * 100 / left;
+        return out;
+    }
+
+    /** What the chances of each rarity add up to, from common to legendary. */
+    public static double[] byRarity(double[] chances, int[] rarities) {
+        double[] out = new double[RARITIES.size()];
+        for (int i = 0; i < chances.length; i++) out[rarities[i]] += chances[i];
         return out;
     }
 

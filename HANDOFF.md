@@ -1,3 +1,20 @@
+# Launch audit: every fix from the three reports
+Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("all the fixes gemini codex and claude found")
+
+**Goal:** ready to open the server to the public. Reports: docs/review/launch-audit/.
+
+## Done
+- Safety: the backup copies without hiding skipped files and is marked INCOMPLETE until it is whole; war offers, stakes and draws; undo of Jewel payments; full bags never eat armour or helper pay.
+- Server rules: the Wayfarer sells no Lacrima and duels take no bets unless staff turn them on (`/gems lacrima on`, `/duelevent bets on`).
+- New players: `RestHealing` (4% a second after 10 calm seconds), `/guild ask`, `asks`, `accept`, `refuse`, `open`, `close` (`Joining`), one line per level-up, the right starter text and gear for each Holder school, pop-ups beside the quest tracker.
+- Fights: story minions last longer without hitting harder (`easier_health`), the last-moment dodge counts only what would really hit (`Casting.threatened`), Tempest Wall is a wall, about 27 copied spells have numbers and effects of their own.
+- Texts: "Frostforge: ..." in place of "Ice-Make: ..." in spell names, collect tasks say where the item comes from, guides and command list match the game, British spelling.
+- Smaller: demon faces, scarf, name tags by height, creatures in the field journal, `/event join` and `leave`, `/civic furnish`, weekly goals for guilds of one or two.
+
+## Not done (can't be done from the code)
+- Live test of the web store and vote links, CurseForge's answer on the bundled jars, an evening with 10 to 20 invited players, frame rate on ordinary computers.
+- A new release: 0.9.9.1.beta misses everything from PR 309 on. Needs a yes.
+
 # Dragon Slayer forms and the forms of two elements
 Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("lack luster", "make them damn near perfect")
 
@@ -52,6 +69,7 @@ Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan (
 Claude, 2027-01-02, asked for by Brad. Base main.
 
 Done: the Black Market Dealer of Edolas turns away everyone who hasn't finished the Capital Parkour (trades, fines and buy-backs: `Factions.interact`, `Parkour.finished`). Anyone who ever finished it counts. The first-visit journey now has the parkour before the black market (`JourneyRules.ORDER`; the saved bits are unchanged), and skipping the parkour skips the black market's two steps.
+Brad, Jan 2 2027 (magic/black-market-message): the dealer now says plainly "Complete the Capital Parkour first, then you can trade with me" in chat, and above the hotbar too (lang keys `edolas.arcaneguilds.dealer.unproven*`).
 Not changed: the Broker of Earth Land, who trades with dark guilds.
 Tests: see the PR. No merge or release.
 
@@ -69,11 +87,24 @@ Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 ## Not done
 - Nobody has played it. Evan's idea of a magic item with buffs for the fists is not built; he hasn't decided.
 
+# A podium for every chest (magic/chest-podiums)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: six new blocks `crate_podium_<crate>`, one in the design of each crate (`CratePodiumBlock`, drawn by `CratePodiumRenderer`; art in `tools/art/crates/MakeCrates.java`, `podium`). A full block high, placed and broken only by operators, like the crates. `/crate podium <player> <crate>`, and in the creative tab.
+Tests: see the PR. No merge or release.
+
 # Quest flow 2: less walking (claude/project-thread-0v1ht2)
 
 Built: a quest whose giver also takes it back, and that wants nothing brought, ends where its last step is done (`QuestFlow.endsInField`); the giver speaks by Lacrima call (`Quests.call`). Not for lessons, clerks' requests, Greenhollow and the two daily hunts with reports of their own. Inside a private battle it ends once the mage is outside. Then the next quest of that story begins at once and is tracked (`QuestFlow.next`, `Quests.goOn`); a new person's or a much harder one is only shown the way to. Staff finishing a quest starts nothing. The tracker shows "[J] Take me there" when the free ride goes somewhere (`QuestBook.rides`, key `ride`).
 
 Next: several quests in one trip (quest book grouped by area), clearer texts for the library vault and the first Oracion Seis quest, movement speed out of combat.
+
+# Opening crates: three at once, and a bigger show (magic/crate-openings)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: **Open 3** on a crate's page (`Crates.open` with several rolls, one key each, all or nothing), a bar with the chance of each rarity (`CrateScreen.rarities`), and a bigger opening (`CrateFx`, `CrateRenderer`): the crate rattles, the prize lands in a pillar of light of its rarity, rare ones with a ring of stars, and three rows stop one after the other.
+Was there already: a chance for every prize, and one key per opening. The prize tables are unchanged.
+Pictures: `FC_BENCH_CRATES=1`. Tests: see the PR. No merge or release.
 
 # Quest flow 1: hand in anywhere, cursed requests
 Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • asked for by Evan (video ideas 1 and 2; idea 3, the bike, is Gemini's `magic/early-magic-bike`)
@@ -95,6 +126,13 @@ Claude, 2027-01-01, asked for by Brad. Base main.
 Done: round wheels and smooth paint, reworked Magic Mobile, bike and boat bows (`make_vehicles.py`, no flickering faces via `settle.py`, the same file as on magic/item-texture-cleanup); body lean and front-wheel steering (`VehicleRenderer.sway`); tanks x2 Shards and 3 fuel per Shard (`FuelMath.SHARD_FUEL`); 56 computed engine sounds (`make_vehicle_sounds.py`, `VehicleSounds`, `LacrimaVehicle.engineSounds`). Details in docs/terraforming/edolas/VEHICLES.md.
 Bug check: cars (Cart, Four-Wheel, Magic Mobile) were drawn upside down, fixed in `VehicleRenderer`; all 11 vehicles then looked at in the client with `FAIRYCRAFT_BENCH_VEHICLES=1`.
 Not done: nobody has driven or heard them in a game client yet. Next: listen to every vehicle in game and tune `VOICES`. No merge or release.
+
+# Twelve new monsters (magic/twelve-monsters)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: Bone Piper, Bramble Stag, Cinder Wraith, Dust Djinn, Frost Moth, Hollow Mail, Lantern Lurker, Mana Leech, Powder Imp, Prism Spinner, Rune Sentry and Veil Strider. Kinds in `WildBeast.Kind`, their moves in `WildMoves`, their animations in `client/FoeMoves`, their art from `tools/art/quest_world/make_wild_foes.py`. They come under the same rules as the other wild monsters (`WildMobs`, `WildSpawns`, `EdolasMobs`, `WildFinds`), with eggs, loot, bestiary pages, `/quests` and hunts.
+Left out: the End and the Nether. Numbers are first suggestions and nobody has played with them yet.
+Tests: `FoeTests`, and see the PR. No merge or release.
 
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
@@ -155,6 +193,13 @@ Claude • 2027-01-01 • `server/quiet-chat` • asked for by Brad
 
 ## Next
 - Brad is asked for an example of the lines they see. If one comes with every chat message, it is probably from another mod in the pack or its config.
+
+# Nobody spawns on a roof (magic/npc-spawn-points)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: `world/Ground` says what is ground and what is the top of a building, and every place that brings people or foes into the world asks it: quest foes and scenes, world events, wayfarers' robbers, treasure ambushes, lessons and trials, beasts and lords of the wild, town streets, Council knights, Faces, mountain teachers, royal soldiers and garrisons, Edolas's creatures, counterparts, city bosses, the Dread Engine's turrets and skiffs. Quest people an earlier version set on a roof come down by themselves (`QuestWorld.down`).
+Checked and left: the fixed quest people of every landmark (none is on a house roof), and what staff placed.
+For new spawns: use `Ground.open`, `nearest`, `settle` or `round`, never the height map alone. Tests: `GroundTests`.
 
 # A physical entrance to the Spirit World
 Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
@@ -256,6 +301,13 @@ Tartaros access checked. The Hidden Island turn-in unlocks the Mirror Demon sear
 Added /quests toggle alongside the existing /quests status command. Shares the Quest Book and /guide hints setting. QuestPassTests now exercises both toggle directions and hidden progress. Java compilation and 113 quest unit tests passed. Next verify live GameTests and client visuals in CI.
 
 CI follow-up. Documented all 13 missing command paths in docs/COMMANDS.md. Verified exact backtick matches locally. Next confirm fullCommandListIsComplete on the new CI run.
+
+# The auction house, laid out like SkyBlock's (tweaks/auction-house)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: `/ah` has the windows of Hypixel SkyBlock's auction house (`AuctionMenu.Screen`), and real auctions with bids next to fixed prices. See `docs/auction/README.md`. Old listings load as fixed-price ones.
+Differs on purpose: no fees or tax, our own item types and mage-rank limits, Jewels go back at once when outbid, and everything shows until a type is picked.
+Tests: see the PR. No merge or release.
 
 # Spirit World: new trials, harder parkour, daily star tasks
 Claude • 2027-01-01 • `magic/spirit-trials` • asked for by Brad
