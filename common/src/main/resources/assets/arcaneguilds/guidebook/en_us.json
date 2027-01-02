@@ -301,7 +301,7 @@
         {
           "title": "Fighting together",
           "lines": [
-            "- Unison Raid: stand with a partner, aim at the same spot and both press {key:unison_raid} within a second and a half. The key isn't set at first, so choose one in Controls.",
+            "- Unison Raid: stand with somebody from your guild or party, aim at the same spot and both press {key:unison_raid} within four seconds. The key isn't set at first, so choose one in Controls.",
             "- Guild mates and party mates can't hurt each other outside a duel."
           ]
         },

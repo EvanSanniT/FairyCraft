@@ -92,13 +92,13 @@ public final class Step312Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step312", timeoutTicks = 85)
+    @GameTest(template = "empty", batch = "step312", timeoutTicks = 130)
     public static void latePressDoesNotSpend(GameTestHelper h) {
         var pair = pair(h, 24, School.FIRE, School.ICE_MAKE);
         var guild = guild(pair);
         UnisonRaids.press(pair.a);
-        h.runAfterDelay(40, () -> UnisonRaids.press(pair.b));
-        h.runAfterDelay(54, () -> {
+        h.runAfterDelay(90, () -> UnisonRaids.press(pair.b));
+        h.runAfterDelay(104, () -> {
             neverCast(h, pair);
             GuildData.get(pair.a.server).disband(guild);
             h.succeed();
@@ -166,6 +166,43 @@ public final class Step312Tests {
         neverCast(h, pair);
         GuildData.get(pair.a.server).disband(guild);
         h.succeed();
+    }
+
+    /** Two friends from different guilds, and time to answer (Evan's beta list, Jan 1 2027: "unison raid spells like how those work"). */
+    @GameTest(template = "empty", batch = "step312", timeoutTicks = 130)
+    public static void partyMatesCanAnswerWithinFourSeconds(GameTestHelper h) {
+        var pair = pair(h, 72, School.FIRE, School.ICE_MAKE);
+        party(pair);
+        UnisonRaids.press(pair.a);
+        h.runAfterDelay(70, () -> UnisonRaids.press(pair.b));
+        h.runAfterDelay(90, () -> {
+            h.assertTrue(pair.foe.getHealth() < pair.foe.getMaxHealth(), "Party mates of two guilds cast together");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step312", timeoutTicks = 60)
+    public static void aRaidThatBreaksOffCostsNothing(GameTestHelper h) {
+        var pair = pair(h, 84, School.FIRE, School.ICE_MAKE);
+        party(pair);
+        var first = PlayerStore.INSTANCE.magic(pair.a);
+        float before = first.mana();
+        UnisonRaids.press(pair.a);
+        UnisonRaids.press(pair.b);
+        h.assertTrue(first.mana() < before && first.readyAt(UnisonRaids.COOLDOWN_ID) > 0, "It is paid when it starts");
+        PlayerStore.INSTANCE.magic(pair.b).revision++;                       // another set of spells
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(first.mana() >= before, "Mana comes back: " + first.mana() + " of " + before);
+            neverCast(h, pair);
+            h.succeed();
+        });
+    }
+
+    private static void party(Pair pair) {
+        for (var c : java.util.List.of(java.util.Map.entry(pair.a, "party invite " + pair.b.getGameProfile().getName()),
+                java.util.Map.entry(pair.b, "party join " + pair.a.getGameProfile().getName())))
+            c.getKey().server.getCommands().performPrefixedCommand(c.getKey().createCommandSourceStack(), c.getValue());
+        if (!com.arcaneguilds.land.Parties.same(pair.a, pair.b)) throw new IllegalStateException("no party");
     }
 
     private static void neverCast(GameTestHelper h, Pair pair) {

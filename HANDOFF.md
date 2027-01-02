@@ -1,3 +1,19 @@
+# Conceptual bugs: wars, events, raids, arrests
+Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("any other conceptual bugs?")
+
+**Goal:** systems that work alone also work together.
+
+## Done
+- Truce: nobody fights another player beside a world event or in a town under attack, at war or not (`Land.truce`, `WorldEvents.shared`). Duels, PvP zones and guild land are left out.
+- World events keep two chunks off guild land, and try again after a minute when nobody is where one may start. Before, that event was lost for three to four hours.
+- Unison Raids: party mates count, four seconds to answer, a prompt with the key, and Mana and cooldown come back when one of the two drops out.
+- A duel is no shield for raiders: no breaking or robbing enemy land while duelling (`Wars.raids`).
+- The same arrest by the same hunter makes a name and Council trust once a day; the money is always paid (`LawData.File.caught`).
+
+## Not done
+- A war still ends only by surrender, peace or three days of absence, and only the Guild Master can end it. Evan decides whether a score ends it too.
+- Helpers who are offline when a world event ends get nothing.
+
 # No more spell spam, and Fire Dragon's new fire
 Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 

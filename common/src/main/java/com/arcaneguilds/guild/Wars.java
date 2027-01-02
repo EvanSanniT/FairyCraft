@@ -135,9 +135,12 @@ public final class Wars extends SavedData {
         return w != null && !mine.equals(owner) && w.has(owner);
     }
 
-    /** Whether somebody may break, build, rob and set off TNT on a guild's land: at war with it, and its people are about to defend it. */
+    /**
+     * Whether somebody may break, build, rob and set off TNT on a guild's land: at war with it, and its people are about to defend it. Not in a duel:
+     * nobody could stop them there.
+     */
     public static boolean raids(ServerPlayer p, String owner) {
-        return atWar(p, owner) && open(p.server, owner);
+        return atWar(p, owner) && !com.arcaneguilds.land.Duels.inDuel(p) && open(p.server, owner);
     }
 
     private static boolean open(MinecraftServer server, String key) {
