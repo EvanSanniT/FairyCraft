@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Evidence appendix saved. Independent pass. No live player session.
+Status — Codex complete · Parts 1–15, data checks, tests and Gemini comparison saved. Claude can start. No live session. See C-37 and C-38 for test limits.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -14,7 +14,7 @@ Open once the launch build passes the host checks below, the risks are fixed or 
 
 ## Fix before opening
 
-1. **Medium · C-11, C-12, C-45.** Suspend staked war offers until acceptance binds the displayed opponent, amount and author. Do not decide an inactive tie by iteration order. Verify with three guilds and a leadership change. Even a free mismatch can open the wrong base to raiding.
+1. **Medium · C-11, C-12, C-45.** Suspend all war offers until acceptance binds the displayed opponent, amount and author. Do not decide an inactive tie by iteration order. Verify with three guilds and a leadership change. Even a free mismatch can open the wrong base to raiding.
 2. **Medium · C-25, C-26.** Reject incomplete backups for rotation. Restore an off-host copy and reconcile inventory, gear, quest flags, parcels and balances before updating the live world. Retain the old pack and matching save.
 3. **Medium · C-1, C-28, C-37.** Provide a verified matching release and permitted installation path. Run the launch checklist, including a fresh Mac and Windows import, first cast, first job, all realm entries and a reconnect. Finish zone preparation and pregeneration. Require successful server tests and a near-full 20-person rehearsal before raising capacity.
 4. **Small · C-46.** Refuse armour removal without room. Test an upgraded piece with full slots and another player nearby.
@@ -171,7 +171,7 @@ These are suggestions in descending order of likely player enjoyment per hour of
 
 ### Test record and gaps
 
-**C-37 · TESTED · The requested commands did not run their tasks.** I invoked `./gradlew build` and `./gradlew :neoforge:runGameTestServer` once each with Java 21 and the cached Gradle 8.12.1 distribution. Both failed starting the daemon here. The environment denied the listening socket (Operation not permitted). No local loader build, GameTest victory or performance result follows from this. [GitHub run 2230](https://github.com/EvanSanniT/FairyCraft/actions/runs/53230875171) for the pinned SHA separately showed build successful, GameTest and load-test subsequently in progress, bench and both picture jobs skipped at inspection. See `.github/workflows/ci.yml:20–50`.
+**C-37 · TESTED · The requested commands did not run their tasks.** I invoked `./gradlew build` and `./gradlew :neoforge:runGameTestServer` once each with Java 21 and the cached Gradle 8.12.1 distribution. Both failed starting the daemon here. The environment denied the listening socket (Operation not permitted). No local loader build, GameTest victory or performance result follows from this. [GitHub run 2230](https://github.com/EvanSanniT/FairyCraft/actions/runs/53230875171) for the pinned SHA separately showed build successful, GameTest and load-test still running, bench and both picture jobs skipped at inspection. See `.github/workflows/ci.yml:20–50`.
 
 **C-38 · TESTED · The wiki check fails under the local Python.** I compiled common main and test sources with Java 21 javac, annotation processing disabled, against cached dependencies into a temporary directory. A separate JUnit Platform package run for com.arcaneguilds found 978 tests. 976 passed, one skipped and one failed. Reproduce with Python 3.9.6 and `python3 tools/wiki/build_wiki.py --moves`. At `tools/wiki/build_wiki.py:704` the interpreter rejects a backslash in an f-string before comparing any spell. Pin a compatible interpreter for the audit. This does not establish a wiki stat discrepancy. See `common/src/test/java/com/arcaneguilds/magic/client/WikiTest.java:22–52`.
 
@@ -257,7 +257,7 @@ I opened [Gemini’s report at 7b103f7](https://github.com/EvanSanniT/FairyCraft
 
 ### Cross-check findings
 
-**C-41 · READ · A wall heals instead of blocking.** Aim Sky God's Tempest Wall at a hurt teammate and compare with God Slayer Heal, then try to block a shot. Both use a six-point, ally-only tethered aura. The look table actually says wall. Align the title, look and mechanic. See `magic/moves/sky_gods_tempest_wall.json:2–26`, `magic/moves/god_slayer_heal.json:2–26`, `magic/behavior/AuraBehavior.java:23–42`, `magic/kit/SlayerLookTable.java:321`. The duplicate scan below lists the other matches. Troia and Armor show why blanket removal would be wrong. The move ID changes sickness relief from 300 to 600 ticks (`magic/Casting.java:1977`, `magic/MotionSickness.java:30`).
+**C-41 · READ · A wall heals instead of blocking.** Aim Sky God's Tempest Wall at a hurt teammate and compare with God Slayer Heal, then try to block a shot. Both use a six-point, ally-only tethered aura. The look table actually says wall. Align the title, look and mechanic. See `magic/moves/sky_gods_tempest_wall.json:2–26`, `magic/moves/god_slayer_heal.json:2–26`, `magic/behavior/AuraBehavior.java:23–42`, `magic/kit/SlayerLookTable.java:321`. The duplicate scan in the appendix lists the other matches. Troia and Armor show why blanket removal would be wrong. The move ID changes sickness relief from 300 to 600 ticks (`magic/Casting.java:1977`, `magic/MotionSickness.java:30`).
 
 **C-42 · READ · Warp advice can lead to a kick.** Follow `server/README.md:64–66` as a non-op out of combat. It promises no cooldown and a later wait. The server actually uses a one-second warm-up, five-second cooldown, warning on try seven and disconnection on try ten inside 45 seconds. Include failed attempts in the warning and match the guide to `world/edolas/EdolasSpawn.java:29–33,262–279`, `world/edolas/warp/WarpLimiter.java:7–29`. Add G for ammunition and J for travel to `docs/PLAYER-GUIDE.md:34–45`.
 
@@ -265,7 +265,7 @@ I opened [Gemini’s report at 7b103f7](https://github.com/EvanSanniT/FairyCraft
 
 **C-44 · READ · What we both missed at first.** Open the guild guide and wait through one Minecraft day for the promised three fresh jobs. The fixed guild rotation uses a real day ending at midnight UTC. The extra board requests rotate independently in real minutes. Say “Three guild jobs reset at midnight UTC. Other requests arrive throughout the day.” See `core/launch/Welcome.java:156`, English language file line 1658, `guild/Requests.java:30,46–54`, `quest/GuildBoard.java:33–38` and `quest/QuestGen.java:13–15,32,55–68`. The two starter examples also turned out to be part of the wider hardcoded list in C-43.
 
-### Additional checks after comparison
+## Additional checks after comparison
 
 **C-45 · READ · A long shutdown can decide a war by list order.** On a staging copy, start a paid war, stop the server with both guilds current and resume after more than 72 hours with nobody from either side present. Or test the tick with both last-seen times older than the limit. Both qualify as absent, but the loop declares the first side it checks the loser and exits. The accepting side can get the pot without a kill. This is a deliberate inactivity rule applied to an unintended tie, separate from the lack of a general time limit. Do not award the pot in a double absence. Pause for downtime and reconcile single absence with Evan's surrender or 50 kills rule. The guide also allows agreed peace and omits inactivity. See `guild/WarRules.java:9–18`, `guild/Wars.java:239–245,308–315,335–347,361,386–405,525–526,546–547`, guidebook line 823.
 
@@ -277,7 +277,7 @@ I opened [Gemini’s report at 7b103f7](https://github.com/EvanSanniT/FairyCraft
 
 **C-49 · READ · Orders protect offline recipients.** Compare a player request with the auction house. Requests precharge the owner, refuse self-fills, remove the request before payment and create a parcel for the owner. Plain items are consumed from the main bag. This is a separate system from quest collections. See `quest/PlayerRequests.java:36,86–97,102–151`. A town armour piece remains rating-gated for its protection even if acquired elsewhere (`magic/Armour.java:126–141,236–245,377–385`).
 
-**C-50 · TESTED · Extra checks on progress.** The independent chapter graph also resolves. There are 46 written cache-plus-satchel entries, subject to the choice in C-47. The normal nonzero town armour range of 9,000–140,000 J in the guide agrees with the set prices and slot shares. The weapons market is a different list. The one power-up lacking a Prestige III requirement is explicitly locked for a later phase. See `magic/armour.json:24–46`, `magic/kit/ArmourCatalog.java:22–23,65`, `magic/powerups/fire_dragon_king_mode.json:7–16`, `magic/PowerUps.java:100–112` and `docs/PLAYER-GUIDE.md:80`.
+**C-50 · TESTED · Extra checks on progress.** The separate chapter graph also resolves. There are 46 written cache-plus-satchel entries, subject to the choice in C-47. The normal nonzero town armour range of 9,000–140,000 J in the guide agrees with the set prices and slot shares. The weapons market is a different list. The one power-up lacking a Prestige III requirement is explicitly locked for a later phase. See `magic/armour.json:24–46`, `magic/kit/ArmourCatalog.java:22–23,65`, `magic/powerups/fire_dragon_king_mode.json:7–16`, `magic/PowerUps.java:100–112` and `docs/PLAYER-GUIDE.md:80`.
 
 **C-51 · READ · Combat precedence.** In ordinary PvP a guild or party ally is protected and either safe-zone endpoint blocks damage. A duel between the two players takes priority, while a third party is excluded. That makes it important to check where the live host allows duels (`land/LandRules.java:108–122`, `land/LandHooks.java:17–30`). When several allies press Unison, the closest aim wins, then the earlier press, then player ID. Party, team and guild qualify. The match window is 80 ticks. See `magic/UnisonRaids.java:34,96–106,141–147`. I found no direct block destruction, explosion or block placement calls in Casting or its behaviour classes. I did not test indirect terrain interactions.
 
@@ -304,7 +304,7 @@ I opened [Gemini’s report at 7b103f7](https://github.com/EvanSanniT/FairyCraft
 - `poison_dragons_twin_wings`, `poison_mist`
 - `shadow_dragons_roar`, `white_shadow_dragons_rough_silk`
 
-**TESTED · Direct Jewel paths.** The last script located these 49 classes with direct calls to the named payment helpers. Each entry gives a Java filename and line numbers. This is an index for tracing incoming and outgoing money, including refunds and staff actions. It excludes indirect code in other mods. A matching call alone is not evidence of successful payment.
+**TESTED · Direct Jewel paths.** The payment scan located these 49 classes with direct calls to the named payment helpers. Each entry gives a Java filename and line numbers. This is an index for tracing incoming and outgoing money, including refunds and staff actions. It excludes indirect code in other mods. A matching call alone is not evidence of successful payment.
 
 - `AuctionHouse.java:147,152` · `Bounties.java:59,135,165` · `Civic.java:119,140,156,180,182` · `WeeklyBounty.java:78`
 - `Crates.java:365` · `Curses.java:187,196` · `GuildGoals.java:176` · `Requests.java:154`
