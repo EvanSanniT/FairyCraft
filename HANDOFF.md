@@ -1,3 +1,17 @@
+# No more spell spam, and Fire Dragon's new fire
+Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
+
+**Goal:** no magic can be spammed, and Fire Dragon spells look as strong as they are.
+
+## Done
+- Breath: about four attacks in a row, then a short wait (`breath` in balance.json, `MagicData.breathLeft`). Armour and buff auras wait 1.5 times as long as they last. PvP dials moved so win rates stay where they were. Doc: [catch-your-breath.md](docs/magic/balance/catch-your-breath.md).
+- `client/fx/DragonBlaze`: animated flames in four heats for every Fire Dragon look ("dragon_*" puffs), ground fire, a dragon's head on twelve big spells, an explosion where they land.
+- A Fire Dragon Slayer's fists burn while casting and 3 s after (`CastFx.kindled`, `SlayerLimbs.captureFists`).
+- Real-client pictures of eight spells: `FC_BENCH_SPELLS=fire_dragon_slayer`.
+
+## Not done
+- Nobody has played it. Evan's idea of a magic item with buffs for the fists is not built; he hasn't decided.
+
 # Quest flow 2: less walking (claude/project-thread-0v1ht2)
 
 Built: a quest whose giver also takes it back, and that wants nothing brought, ends where its last step is done (`QuestFlow.endsInField`); the giver speaks by Lacrima call (`Quests.call`). Not for lessons, clerks' requests, Greenhollow and the two daily hunts with reports of their own. Inside a private battle it ends once the mage is outside. Then the next quest of that story begins at once and is tracked (`QuestFlow.next`, `Quests.goOn`); a new person's or a much harder one is only shown the way to. Staff finishing a quest starts nothing. The tracker shows "[J] Take me there" when the free ride goes somewhere (`QuestBook.rides`, key `ride`).

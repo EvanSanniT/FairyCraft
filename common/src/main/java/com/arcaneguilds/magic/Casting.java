@@ -1158,7 +1158,7 @@ public final class Casting {
         // Part 5 (combat feel): a cast pressed in the last few ticks of its cooldown or the shared cast gap goes off
         // the moment it is ready, instead of fizzling and making the player press again.
         long time = now(p);
-        long wait = Math.max(d.readyAt(m.id()) - time, d.lastCast() + MagicData.CAST_GAP - time);
+        long wait = Math.max(d.readyAt(m.id()) - time, d.gapLeft(m, time));
         var behavior = BehaviorRegistry.get(m.behavior().type());
         if (wait > 0 && wait <= INPUT_BUFFER_TICKS && behavior != null && !behavior.bypassesCooldown()) {
             buffered.put(p.getUUID(), new Buffered(action, time + wait, false));
@@ -1374,6 +1374,8 @@ public final class Casting {
         }
         if (!behavior.bypassesCooldown() && !d.canCast(m, now(p))) {
             fizzle(p, m);
+            if (d.breathLeft(m, now(p)) > INPUT_BUFFER_TICKS && d.readyAt(m.id()) <= now(p))
+                hint(p, "Catch your breath! Dodge or guard, then attack again.");
             return;
         }
         if (d.mana() < manaCost(p, d, m)) {
@@ -1640,6 +1642,7 @@ public final class Casting {
         com.arcaneguilds.quest.Quests.onAction(p, "cast_spell");
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
+        if (!isWeaponArt(p, m) && !behavior.bypassesCooldown()) d.breathe(m, time);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
         if (!self.isEmpty()) applyEffects(p, self, m.id());

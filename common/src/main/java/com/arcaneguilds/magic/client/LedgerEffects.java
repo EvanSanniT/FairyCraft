@@ -1204,6 +1204,8 @@ public final class LedgerEffects {
         if (!tell && preset.bench != null) {
             boolean big = swell(basis(canvas, (area(move) ? feet.add(0, 0, Math.min(7, move.range())) : eye).subtract(camera), forward, move), move, elapsed / (double) Math.max(1, duration), false);
             boolean drawn = preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2);
+            if (drawn) blaze(basis(canvas, (area(move) ? feet.add(0, .3, move.behavior().type().endsWith(":rain") ? Math.min(7, move.range()) : 0) : eye.add(0, -.2, 0)).subtract(camera), forward, move),
+                    move, Math.clamp(move.range(), 2.5, 7), Math.max(2, move.radius()), elapsed / (double) Math.max(1, duration), elapsed, false);
             if (big) Swell.end();
             if (drawn) return;
         }
@@ -1457,6 +1459,12 @@ public final class LedgerEffects {
         return true;
     }
 
+    /** What goes round every attack of a Fire Dragon Slayer: see {@link com.arcaneguilds.magic.client.fx.DragonBlaze}. */
+    private static void blaze(Mesh m, MoveDef move, double len, double size, double u, double age, boolean own) {
+        if (!move.school().equals("arcaneguilds:fire_dragon_slayer") || move.damage() <= 0 || move.fx().preset().contains("dodge_")) return;
+        com.arcaneguilds.magic.client.fx.DragonBlaze.draw(m.canvas(), frame(m, 0, 0, 0), move.id(), len, area(move) ? Math.max(2, size) : 0, u, age, low(), own);
+    }
+
     private static boolean own(Track t) {
         var level = Minecraft.getInstance().level;
         return level != null && ownFirstPerson(level.getEntity(t.owner));
@@ -1474,6 +1482,7 @@ public final class LedgerEffects {
         if (ConjureFx.draw(m, t, u, len, tell, drawCamera, u * t.duration) && !ConjureFx.also(t.move.id())) return;
         boolean big = !tell && swell(m, t.move, u, own(t));
         FxPresets.get(t.move).world.draw(m, t, t.move, u, len, tell, low(), z, drawCamera, P1, P2, HR, HU, HF);
+        if (!tell) blaze(m, t.move, len, t.size(), u, u * t.duration, own(t));
         if (big) Swell.end();
     }
 }

@@ -402,6 +402,9 @@ public final class SparringSim {
         long dangerSeen = -1;
         boolean dangerNoticed = false;
         long lastCast = -100;
+        /** As in {@code MagicData}: attacks in a row use it up. */
+        double breath = 0;
+        int breathAt = 0;
         long pinUntil = 0;
         long pinDuration = 0;
         int pinHits = 0;
@@ -443,6 +446,20 @@ public final class SparringSim {
         /** How long {@code m} rests after this mage casts it, never less than {@code least} before their progress counts. */
         int cooldown(MoveDef m, int least) {
             return FairFights.grownCooldown(m, Math.max(least, m.cooldownTicks()), f.prestige(), f.level(), f.extra().haste());
+        }
+
+        boolean outOfBreath(MoveDef m, int t) {
+            double cost = FairFights.breathCost(m);
+            return cost > 0 && breathUsed(t) + cost > FairFights.breathSpells() + 1e-6;
+        }
+
+        void breathe(MoveDef m, int t) {
+            breath = breathUsed(t) + FairFights.breathCost(m);
+            breathAt = t;
+        }
+
+        private double breathUsed(int t) {
+            return Math.max(0, breath - (t - breathAt) / FairFights.breathTicks(f.prestige(), f.level()));
         }
 
         long readyAt(MoveDef m) {
@@ -1037,7 +1054,7 @@ public final class SparringSim {
         for (int i = 0; i < atk.spells.size(); i++) {
             MoveDef m = atk.spells.get(i);
             if (isDefense(m) || isMovement(m)) continue;
-            if (t < atk.readyAt(m) || atk.mana < m.cost()) continue;
+            if (t < atk.readyAt(m) || atk.mana < m.cost() || atk.outOfBreath(m, t)) continue;
             if (dist > effectiveRange(m) + 0.5) continue;
             double v = castDamage(m)
                     + (FairFights.isHardHold(m) && t >= def.freeUntil ? 8.0 : 0.0)
@@ -1128,6 +1145,7 @@ public final class SparringSim {
         atk.spend(m.cost(), t);
         int cd = atk.cooldown(m, 0);
         atk.ready.put(m.id(), (long) t + cd);
+        atk.breathe(m, t);
         atk.lastSpell = m;
         double opened = castDamage(m) > 0 && FairFights.opens(m) == null ? atk.takeOpening(t) : 1;
 

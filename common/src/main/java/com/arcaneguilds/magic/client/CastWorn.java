@@ -149,15 +149,22 @@ public final class CastWorn {
         if (whole) return true;
         double w = CastFx.weight(e.getId(), partial);
         var move = CastFx.casting(e.getId());
+        double burning = CastFx.kindled(e.getId(), partial);
+        if (burning > w || move == null) {
+            w = burning;
+            move = CastFx.kindling(e.getId());
+        }
         if (w <= .02 || move == null) return false;
-        if (SlayerLimbs.slayer(move) && PlayerFormLayer.inWorld())
+        boolean fists = burnsOn(move);
+        if (fists && PlayerFormLayer.inWorld()) SlayerLimbs.captureFists(stack, e, parent, move, w, w > burning);
+        else if (SlayerLimbs.slayer(move) && PlayerFormLayer.inWorld())
             SlayerLimbs.capture(stack, e, parent, move, w, CastFx.bothHands(e.getId()), e.getMainArm() == HumanoidArm.LEFT);
         String arms = ARMS.get(slug(move.school()));
         var m = arms == null ? null : model(arms);
         if (m == null) return false;
         m.reset();
         stir(m, age);
-        boolean left = e.getMainArm() == HumanoidArm.LEFT, both = CastFx.bothHands(e.getId());
+        boolean left = e.getMainArm() == HumanoidArm.LEFT, both = fists || CastFx.bothHands(e.getId());
         for (String bone : new String[] {"right_arm", "left_arm"}) {
             follow(m, bone, parent);
             var b = m.bones.get(bone);
@@ -174,6 +181,11 @@ public final class CastWorn {
         float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         double w = CastFx.weight(player.getId(), partial);
         var move = CastFx.casting(player.getId());
+        double burning = CastFx.kindled(player.getId(), partial);
+        if (burning > w || move == null) {
+            w = burning;
+            move = CastFx.kindling(player.getId());
+        }
         if (w <= .02 || move == null) return;
         if (SlayerLimbs.slayer(move)) SlayerLimbs.firstPerson(stack, drawnArm, move, w, player.tickCount + partial, left, light);
         String arms = ARMS.get(slug(move.school()));
@@ -185,6 +197,11 @@ public final class CastWorn {
         b.part.copyFrom(drawnArm);
         swell(b.part, w);
         draw(m, stack, buffers, light, player, move, w, java.util.List.of(b));
+    }
+
+    /** Evan (Jan 1): a Fire Dragon Slayer's fists burn whatever they cast, and stay alight for a while after. */
+    private static boolean burnsOn(MoveDef move) {
+        return move.school().equals("arcaneguilds:fire_dragon_slayer");
     }
 
     private static void swell(ModelPart part, double w) {
