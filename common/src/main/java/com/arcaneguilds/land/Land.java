@@ -174,7 +174,8 @@ public final class Land {
             p.displayClientMessage(Component.literal("Brightmarch is protected. You can build in the wild, outside its borders.").withStyle(ChatFormatting.RED), true);
         boolean stranger = outsider(p, level, pos);
         if (stranger && p instanceof ServerPlayer sp && com.arcaneguilds.guild.Wars.atWar(sp, claimOwner(level, pos)))
-            p.displayClientMessage(Component.literal("None of them is online, so their land is protected. Come back when they can defend it.").withStyle(ChatFormatting.RED), true);
+            p.displayClientMessage(Component.literal(Duels.inDuel(sp) ? "Finish your duel first: nobody could stop you now."
+                    : "None of them is online, so their land is protected. Come back when they can defend it.").withStyle(ChatFormatting.RED), true);
         return lockedBlocks(level, pos) || stranger;
     }
 
@@ -366,7 +367,10 @@ public final class Land {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         Entity src = source.getEntity();
         if (target instanceof ServerPlayer victim) {
-            if (src instanceof ServerPlayer a && a != victim) return !pvp(a, victim);
+            if (src instanceof ServerPlayer a && a != victim) {
+                if (truce(a, victim)) a.displayClientMessage(Component.literal("Everybody fights the same foes here. There is a truce until it is over.").withStyle(ChatFormatting.GRAY), true);
+                return !pvp(a, victim);
+            }
             if (Duels.inDuel(victim)) return false;            // mobs and falls still count in a duel
             return zoneType(victim) == ZoneType.SAFE;
         }
@@ -378,9 +382,16 @@ public final class Land {
         return false;
     }
 
+    /** Mages who stand against a world event or a town's attackers don't fight each other, at war or not, but in a duel, a PvP zone or on a guild's land. */
+    private static boolean truce(ServerPlayer a, ServerPlayer v) {
+        return Duels.state(a, v) == 0 && zoneType(v) != ZoneType.PVP && claimOwner(v.level(), v.blockPosition()) == null && claimOwner(a.level(), a.blockPosition()) == null
+                && (com.arcaneguilds.quest.WorldEvents.shared(v) || com.arcaneguilds.quest.WorldEvents.shared(a));
+    }
+
     /** Whether {@code a} may hurt {@code v} right now (duels, zones, the PvP setting, guild and party mates). */
     public static boolean pvp(ServerPlayer a, ServerPlayer v) {
         if (DuelEvents.settingUp(a) || DuelEvents.settingUp(v)) return false;     // on a lent level until their round
+        if (truce(a, v)) return false;
         boolean mates = GuildData.get(a.server).sameGuild(a.getUUID(), v.getUUID()) || Parties.same(a, v);
         return LandRules.pvp(Duels.state(a, v), zoneType(a), zoneType(v), LandData.get(a.server).pvpOutsideZones() || com.arcaneguilds.guild.Wars.enemies(a, v), mates);
     }
