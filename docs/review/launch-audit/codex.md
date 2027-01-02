@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–4 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–5 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -43,3 +43,9 @@ In progress.
 **C-7 · READ · A party shares work but each member still has a log.** Compare a solo turn-in with two members finishing together. The server limits task counters, stores progress before callbacks, sums repeated collection requirements and checks the active entry before removing it and stamping completion. A second ordinary claim cannot reuse the entry. That ordering does not prove a crash between saving and payment is safe. Quest sharing takes up to four nearby players within 64 blocks. Stepping away can stop shared progress. Field reporting cuts return trips but keeps exceptions including collections, meetings with somebody else and generated requests. See `quest/Quests.java:546–568,742–814,833–852`, `quest/Party.java:18–32`, `quest/QuestFlow.java:94–118`. See the appendix for the quest census. No claim that every destination loaded.
 
 **C-8 · READ · A helper can lose a promised share.** Have someone who has cleared a quest join a first-timer for a non-talk step below the daily cap. Wait for “You get a share when it is finished.” Have the helper log out before the owner finishes, then reconnect. The owner removes the list, and payment skips absent players. Walking away while online still pays, by design. Save a pending award against the daily limit or clearly require being online before the helper commits. See `quest/FriendHelp.java:21–48,51–81` and `quest/Quests.java:561,797,846`.
+
+### 5. Bosses and raids
+
+**C-9 · READ · A cancelled Unison can still charge the player who leaves.** Two eligible allies press U together and one disconnects during the wind-up. Both accounts were debited and put on cooldown. Before the first wave the code explicitly promises neither pays. It refunds only people it can still find online. Rejoin immediately and compare Mana and readiness. Record the refund for the absent UUID or settle both at release. This is separate from losing later rain waves. See `magic/UnisonRaids.java:146–176,190–215`, `magic/MagicData.java:354,506`.
+
+**C-10 · READ · There are separate entry and recovery rules.** Follow the Spirit quest route from inside the Spirit World, not the ordinary arena shortcut. There is a story-specific check. Rematch and dungeon eligibility are checked again at admission including for companions. Full arenas queue players. Fight cleanup handles departure and shutdown, which is different from resuming a fight mid-wave. See `quest/SpiritQuests.java:15–35`, `quest/Arena.java:96–120`, `quest/StoryBattles.java:480–548,551–589,1144–1185`, `world/spirit/GateRitual.java:70–85,231–238`. S-rank uses a tier ladder, Dark Cube has limited instances and a return grace period, and Edolas checks exit and respawn separately (`quest/SRankQuests.java:18–44`, `world/tartaros/CubeRunRules.java:18–35`, `world/edolas/EdolasSpawn.java:292–307,657–679`). Test all six teammates dying and rejoining on the host before promising uninterrupted runs.
