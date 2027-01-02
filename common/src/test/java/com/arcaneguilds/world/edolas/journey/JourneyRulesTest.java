@@ -16,6 +16,18 @@ class JourneyRulesTest {
     }
 
     @Test
+    void theBlackMarketComesAfterTheParkourAndIsSkippedWithIt() {
+        assertEquals(java.util.EnumSet.allOf(Step.class), java.util.EnumSet.copyOf(JourneyRules.ORDER));
+        assertEquals(Step.values().length, JourneyRules.ORDER.size());
+        assertEquals(Step.PARKOUR, JourneyRules.current(JourneyRules.through(Step.CHASED)));
+        assertEquals(Step.BLACK_MARKET, JourneyRules.current(JourneyRules.through(Step.PARKOUR)));
+        int skipped = JourneyRules.through(Step.CHASED) | JourneyRules.skipped(Step.PARKOUR);
+        assertEquals(Step.LEGION, JourneyRules.current(skipped), "nobody is sent to a dealer who won't talk to them");
+        assertEquals(0, JourneyRules.before(Step.ARRIVE));
+        assertEquals(4, Step.BLACK_MARKET.ordinal(), "saved games keep their bits");
+    }
+
+    @Test
     void theMarkerShowsTheFirstStepNotDone() {
         assertEquals(Step.ARRIVE, JourneyRules.current(0));
         int d = Step.ARRIVE.bit() | Step.LEGION.bit();  // a Legion tamed early still counts
