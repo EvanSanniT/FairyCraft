@@ -1671,7 +1671,7 @@
   "guide.arcaneguilds.money.bank": "Everything you earn goes straight to your Jewel Economy bank. Bounties on players are paid from it.",
   "guide.arcaneguilds.money.wallet": "Everything you earn goes to your mage wallet.",
   "guide.arcaneguilds.money.warp": "/warp bank goes to the Sky Bank.",
-  "guide.arcaneguilds.money.ah": "/ah opens the auction house. Hold an item and type /ah sell <price> to sell it.",
+  "guide.arcaneguilds.money.ah": "/ah opens the auction house, to buy, bid and sell. Or hold an item and type /ah sell <price>.",
   "guide.arcaneguilds.realms.1": "Edolas: find the Rift Gate, from level %s.",
   "guide.arcaneguilds.realms.2": "Celestial Spirit World: walk through the Gate of Keys behind the Spirit's Grave. It opens to Celestial Spirit mages and to anyone the Loke story has led there. A Celestial Spirit mage with a gold key can also open a gate anywhere with /spiritworld enter, and bring friends.",
   "guide.arcaneguilds.realms.3": "The Dark Cube: from Prestige %s. A raid for four to six: make a /party and type /tartaros enter.",

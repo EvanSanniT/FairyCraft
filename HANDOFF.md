@@ -277,6 +277,13 @@ Added /quests toggle alongside the existing /quests status command. Shares the Q
 
 CI follow-up. Documented all 13 missing command paths in docs/COMMANDS.md. Verified exact backtick matches locally. Next confirm fullCommandListIsComplete on the new CI run.
 
+# The auction house, laid out like SkyBlock's (tweaks/auction-house)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: `/ah` has the windows of Hypixel SkyBlock's auction house (`AuctionMenu.Screen`), and real auctions with bids next to fixed prices. See `docs/auction/README.md`. Old listings load as fixed-price ones.
+Differs on purpose: no fees or tax, our own item types and mage-rank limits, Jewels go back at once when outbid, and everything shows until a type is picked.
+Tests: see the PR. No merge or release.
+
 # Spirit World: new trials, harder parkour, daily star tasks
 Claude • 2027-01-01 • `magic/spirit-trials` • asked for by Brad
 

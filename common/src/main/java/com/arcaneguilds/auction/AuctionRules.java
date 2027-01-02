@@ -29,15 +29,23 @@ public final class AuctionRules {
         };
     }
     public static final long HOUR = 3_600_000L, DURATION = 48 * HOUR;
-    /** Listings on one page of the menu: four rows. */
-    public static final int PAGE = 36;
+    /** How long a listing may stay up, and the choice a new one starts with ({@link #DURATION}). */
+    public static final long[] DURATIONS = {HOUR, 6 * HOUR, 12 * HOUR, 24 * HOUR, DURATION};
+    /** A bid in the last two minutes moves the end to two minutes from then, so nobody wins by bidding last. */
+    public static final long SNIPE = 2 * 60_000L;
+    /** A new bid beats the last one by at least this many percent. */
+    public static final int RAISE = 15;
+    /** Bids kept per auction; older ones are forgotten, never the top one. */
+    public static final int MAX_BIDS = 100;
+    /** Listings on one page of the browser: four rows of six. */
+    public static final int PAGE = 24;
     /** Largest saved item, so a page of written-in books can never outgrow a network packet. */
     public static final int MAX_ITEM_BYTES = 64 * 1024;
 
-    /** The item types the tabs filter by, in tab order. */
+    /** The item types of the browser's left column, top to bottom after {@link #ALL}, which no tab shows. */
     public enum Category {
-        ALL("All items"), WEAPONS("Weapons"), TOOLS("Tools"), ARMOUR("Armour"), MAGIC("Magic"),
-        BLOCKS("Blocks"), FOOD("Food & potions"), OTHER("Everything else");
+        ALL("All items"), WEAPONS("Weapons"), ARMOUR("Armour"), MAGIC("Magic"), FOOD("Consumables"),
+        BLOCKS("Blocks"), TOOLS("Tools & Misc");
 
         public final String label;
 
@@ -47,8 +55,8 @@ public final class AuctionRules {
     }
 
     public enum Sort {
-        NEWEST("Newest first"), PRICE_LOW("Price: low to high"), PRICE_HIGH("Price: high to low"),
-        EACH_LOW("Price per item: low to high"), TYPE("Item type"), ENDING("Ending soon");
+        PRICE_HIGH("Highest Bid"), PRICE_LOW("Lowest Bid"), ENDING("Ending Soon"), MOST_BIDS("Most Bids"),
+        NEWEST("Newest"), EACH_LOW("Lowest Price Each");
 
         public final String label;
 
@@ -59,6 +67,41 @@ public final class AuctionRules {
         public Sort step(int by) {
             return values()[Math.floorMod(ordinal() + by, values().length)];
         }
+    }
+
+    /** Which kinds of sale the browser shows. */
+    public enum Kind {
+        ALL("Show All"), BIN("BIN Only"), AUCTION("Auctions Only");
+
+        public final String label;
+
+        Kind(String label) {
+            this.label = label;
+        }
+
+        public Kind step(int by) {
+            return values()[Math.floorMod(ordinal() + by, values().length)];
+        }
+
+        public boolean shows(boolean bin) {
+            return this == ALL || bin == (this == BIN);
+        }
+    }
+
+    /** The smallest bid that counts: the starting price, then {@link #RAISE} percent over the last, always at least one more. */
+    public static long nextBid(long start, long top) {
+        return top <= 0 ? start : Math.min(MAX_PRICE, top + Math.max(1, (top * RAISE + 99) / 100));
+    }
+
+    /** When an auction ends after a bid made now. */
+    public static long endAfterBid(long expiresAt, long now) {
+        return Math.max(expiresAt, now + SNIPE);
+    }
+
+    /** "1 hour", "6 hours" or "2 days". */
+    public static String duration(long millis) {
+        long h = millis / HOUR;
+        return h == 1 ? "1 hour" : h < 48 ? h + " hours" : h / 24 + " days";
     }
 
     /** What sorting needs to know about a listing. */
@@ -74,6 +117,8 @@ public final class AuctionRules {
         Category category();
 
         String itemId();
+
+        int bidCount();
     }
 
     /** The order for a sort; equal listings keep the older one first, so pages never shuffle. */
@@ -83,7 +128,7 @@ public final class AuctionRules {
             case PRICE_LOW -> Comparator.comparingLong(Entry::price);
             case PRICE_HIGH -> Comparator.comparingLong(Entry::price).reversed();
             case EACH_LOW -> Comparator.comparingDouble(AuctionRules::each);
-            case TYPE -> Comparator.comparing(Entry::category).thenComparing(Entry::itemId).thenComparingLong(Entry::price);
+            case MOST_BIDS -> Comparator.comparingInt(Entry::bidCount).reversed();
             case ENDING -> Comparator.comparingLong(Entry::expiresAt);
         };
         return c.thenComparingInt(Entry::id);
@@ -117,17 +162,25 @@ public final class AuctionRules {
     }
 
     public static int pages(int listings) {
-        return Math.max(1, (listings + PAGE - 1) / PAGE);
+        return pages(listings, PAGE);
+    }
+
+    public static int pages(int listings, int size) {
+        return Math.max(1, (listings + size - 1) / size);
     }
 
     /** A page number that exists, whatever was asked for (listings sell while the menu is open). */
-    public static int clampPage(int page, int listings) {
-        return Math.max(0, Math.min(page, pages(listings) - 1));
+    public static int clampPage(int page, int listings, int size) {
+        return Math.max(0, Math.min(page, pages(listings, size) - 1));
     }
 
     public static <T> List<T> page(List<T> all, int page) {
-        int from = clampPage(page, all.size()) * PAGE;
-        return all.subList(from, Math.min(all.size(), from + PAGE));
+        return page(all, page, PAGE);
+    }
+
+    public static <T> List<T> page(List<T> all, int page, int size) {
+        int from = clampPage(page, all.size(), size) * size;
+        return all.subList(from, Math.min(all.size(), from + size));
     }
 
     /** What one of a stack costs: "100 J each", or "33.3 J each" when it doesn't come out even. */

@@ -43,8 +43,7 @@ public final class AuctionItems {
                 || item instanceof TridentItem || item instanceof MaceItem || item instanceof ShieldItem
                 || item instanceof EdolasArmItem) return AuctionRules.Category.WEAPONS;
         if (item instanceof EnchantedBookItem || id(s).startsWith(ArcaneGuilds.MODID + ":")) return AuctionRules.Category.MAGIC;
-        if (s.has(DataComponents.TOOL) || s.isDamageableItem()) return AuctionRules.Category.TOOLS;
-        return AuctionRules.Category.OTHER;
+        return AuctionRules.Category.TOOLS;
     }
 
     /** True if every word of {@code search} is in the item's name, its id or the seller's name. */
