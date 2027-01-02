@@ -156,9 +156,9 @@ public final class TreasureMap extends Item {
         p.sendSystemMessage(Component.literal("Someone was watching this spot!").withStyle(ChatFormatting.RED));
         for (int i = 0; i < 3; i++) {
             double turn = Math.PI * 2 * i / 3 + 1;
-            var spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.offset((int) (Math.cos(turn) * 7), 0, (int) (Math.sin(turn) * 7)));
+            var spot = com.arcaneguilds.world.Ground.nearest(level, at.offset((int) (Math.cos(turn) * 7), 0, (int) (Math.sin(turn) * 7)), 4, 6);
             Monster m = i == 2 ? WildMobs.DARK_MAGE.get().create(level) : WildMobs.BANDIT.get().create(level);
-            if (m == null || Math.abs(spot.getY() - at.getY()) > 6) continue;
+            if (m == null || spot == null) continue;
             m.moveTo(spot.getX() + .5, spot.getY(), spot.getZ() + .5, 0, 0);
             m.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.EVENT, null);
             m.setTarget(p);

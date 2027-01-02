@@ -142,7 +142,9 @@ public final class CounterpartQuest {
     }
 
     public static @Nullable Counterpart spawn(ServerLevel level, UUID owner, CounterpartData.Record r, BlockPos spot) {
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ());
+        var open = com.arcaneguilds.world.Ground.nearest(level, spot.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ())), 12, 32);
+        if (open != null) spot = open;
+        int y = open != null ? open.getY() : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ());
         var c = CounterpartRegistry.COUNTERPART.get().create(level);
         if (c == null) return null;
         c.moveTo(spot.getX() + 0.5, y, spot.getZ() + 0.5, level.random.nextFloat() * 360, 0);

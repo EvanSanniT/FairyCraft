@@ -146,7 +146,7 @@ public final class TeacherSpawns {
             var pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             // Release playtest (Dec 18): real peaks rarely reach y 180 within 96 blocks of a player, so peak
             // lairs never appeared. Now: any mountain biome at or above min_y (120).
-            return pos.getY() >= peak(level.getBiome(pos), spawn) && roomy(level, pos, false, big) ? pos : null;
+            return pos.getY() >= peak(level.getBiome(pos), spawn) && roomy(level, pos, false, big) && !com.arcaneguilds.world.Ground.building(level, pos) ? pos : null;
         }
         int top = Math.min(spawn.maxY(), level.getMaxBuildHeight() - 4);
         for (int y = top; y > level.getMinBuildHeight() + 6; y--) {

@@ -185,7 +185,7 @@ public final class FaceCountdown {
             BlockPos at = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
             if (!level.isPositionEntityTicking(at)) continue;
             BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-            if (FACES.stream().anyMatch(f -> f.at.closerThan(ground, 24)) && tries < 23) continue;
+            if (tries < 23 && (com.arcaneguilds.world.Ground.building(level, ground) || FACES.stream().anyMatch(f -> f.at.closerThan(ground, 24)))) continue;
             return ground;
         }
         return near.blockPosition();

@@ -505,14 +505,14 @@ public final class Finale {
 
     /** Settles {@code n} Exceed at the village plaza (public for GameTests). Returns how many were placed. */
     public static int settle(ServerLevel level, BlockPos centre, int n) {
-        int gy = surface(level, centre.getX(), centre.getZ());
+        int gy = surface(level, centre.getX() + 4, centre.getZ());                 // beside the well, not on top of it
         int placed = 0;
         for (int i = 0; i < n; i++) {
             var e = MobsRegistry.EXCEED_CITIZEN.get().create(level);
             if (e == null) break;
             double a = 2 * Math.PI * i / n;
             double x = centre.getX() + 0.5 + Math.cos(a) * 4, z = centre.getZ() + 0.5 + Math.sin(a) * 4;
-            e.moveTo(x, gy, z, level.random.nextFloat() * 360, 0);
+            e.moveTo(x, com.arcaneguilds.world.Ground.settle(level, BlockPos.containing(x, gy, z)).getY(), z, level.random.nextFloat() * 360, 0);
             e.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(x, gy, z)), MobSpawnType.STRUCTURE, null);
             e.setPersistenceRequired();
             e.addTag(SETTLER_TAG);

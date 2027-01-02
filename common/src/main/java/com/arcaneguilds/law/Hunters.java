@@ -146,7 +146,7 @@ public final class Hunters {
             int x = (int) Math.floor(p.getX() + Math.cos(a) * d), z = (int) Math.floor(p.getZ() + Math.sin(a) * d);
             if (!level.hasChunk(x >> 4, z >> 4)) continue;
             var at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-            if (Math.abs(at.getY() - p.getY()) > 24 || !QuestWorld.standable(level, at) || QuestWorld.calm(level, at) || Land.claimOwner(level, at) != null || Land.zoneType(level, at) != null) continue;
+            if (Math.abs(at.getY() - p.getY()) > 24 || !QuestWorld.standable(level, at) || com.arcaneguilds.world.Ground.building(level, at) || QuestWorld.calm(level, at) || Land.claimOwner(level, at) != null || Land.zoneType(level, at) != null) continue;
             return at;
         }
         return null;

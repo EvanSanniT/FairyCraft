@@ -387,7 +387,7 @@ public final class QuestScenes {
             int x = middle.getX() + (int) Math.round(Math.cos(a) * d), z = middle.getZ() + (int) Math.round(Math.sin(a) * d);
             if (!level.hasChunk(x >> 4, z >> 4)) continue;
             var at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-            if (Math.abs(at.getY() - middle.getY()) > (tidy ? 5 : 8 + d / 5) || !QuestWorld.standable(level, at) || QuestWorld.calm(level, at)
+            if (Math.abs(at.getY() - middle.getY()) > (tidy ? 5 : 8 + d / 5) || !QuestWorld.standable(level, at) || com.arcaneguilds.world.Ground.building(level, at) || QuestWorld.calm(level, at)
                     || Land.claimOwner(level, at) != null || Land.zoneType(level, at) != null) continue;
             return at;
         }

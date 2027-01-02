@@ -218,7 +218,7 @@ public final class WildMobs {
     private static void come(ServerLevel level, BlockPos spot, WildSpawns.Call call, RandomSource r) {
         if (!level.isPositionEntityTicking(spot)) return;
         spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
-        if (!wilds(level, spot)) return;
+        if (!wilds(level, spot) || com.arcaneguilds.world.Ground.building(level, spot)) return;
         var here = level.getBiome(spot).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().filter(d -> ours(d.type) && (call.kinds().isEmpty() || call.kinds().contains(d.type))).toList();
         if (here.isEmpty() && call.reason() == WildSpawns.Reason.QUEST) {
             boolean sea = level.getFluidState(spot.below()).is(FluidTags.WATER);
@@ -231,7 +231,7 @@ public final class WildMobs {
             if (water(pick.type)) at = at.below(3);
             boolean fits = water(pick.type) ? level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.below()).is(FluidTags.WATER)
                     : level.getFluidState(at.below()).isEmpty() ? level.getBlockState(at.below()).isValidSpawn(level, at.below(), pick.type) : flies(pick.type);
-            if (!fits || Math.abs(at.getY() - spot.getY()) > 5 || level.hasNearbyAlivePlayer(at.getX(), at.getY(), at.getZ(), CLOSE)
+            if (!fits || Math.abs(at.getY() - spot.getY()) > 5 || com.arcaneguilds.world.Ground.building(level, at) || level.hasNearbyAlivePlayer(at.getX(), at.getY(), at.getZ(), CLOSE)
                     || !level.noCollision(pick.type.getSpawnAABB(at.getX() + .5, at.getY(), at.getZ() + .5))) continue;
             if (!(pick.type.create(level) instanceof Mob m)) return;
             m.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, r.nextInt(360), 0);
