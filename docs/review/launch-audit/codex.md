@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–11 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–12 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -87,3 +87,7 @@ In progress.
 **C-22 · READ · Three places still use an older name.** Use the Frostforge movement key below Prestige II or without Mana. The message prints “Ice-Make: Floor” from `magic/TravelModes.java:113,237,251,296`. Look up the upgrade boss at `docs/PLAYER-GUIDE.md:82` and compare “Hakobe Ape King” with “Frostspine Ape King” in `quests/hakobe.json:201–204`. Read the Sky Bank instructions at `docs/COMMANDS.md:89` for “Fiore Hub”. Use the displayed names in instructions and hints. Preserve any literal map filename needed to locate the download. Old internal identifiers do not count.
 
 **C-23 · READ · Paid and public festivals have different promises.** Compare the games at a normal festival with one bought by a player. No prize at the latter is intentional (`quest/Festival.java:129–132,434–443`). Put that exception in the general travel introduction as well as in the shop section (`docs/PLAYER-GUIDE.md:27,112`).
+
+### 12. Safety and trust
+
+**C-24 · READ · Reports and transaction checks give staff a starting point.** Try a stale purchase after the balance changes, an out-of-range crate request and an unowned move. The server has its own checks (C-3, C-16, C-17). This is not a certification of every message. Test a muted account in ordinary, private and party chat. The filter normalizes command namespaces, checks mutes and has a report command. Compare the block log with a test rollback before relying on it for theft. See `moderation/Moderation.java:39–84,145–153`, `moderation/BlockLog.java:419–435,558–589`. Verify the actual spawn zone boundaries in both directions before opening. Host configuration matters for spawn protection (`land/Land.java:391–407`, `docs/LAUNCH.md:19–24`). The clearest consent risks are C-11 and C-12.
