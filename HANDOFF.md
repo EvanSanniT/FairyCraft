@@ -1,9 +1,19 @@
-# Twelve new monsters (magic/twelve-monsters)
-Claude, 2027-01-02, asked for by Brad. Base main.
+# Conceptual bugs: wars, events, raids, arrests
+Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("any other conceptual bugs?")
 
-Done: Bone Piper, Bramble Stag, Cinder Wraith, Dust Djinn, Frost Moth, Hollow Mail, Lantern Lurker, Mana Leech, Powder Imp, Prism Spinner, Rune Sentry and Veil Strider. Kinds in `WildBeast.Kind`, their moves in `WildMoves`, their animations in `client/FoeMoves`, their art from `tools/art/quest_world/make_wild_foes.py`. They come under the same rules as the other wild monsters (`WildMobs`, `WildSpawns`, `EdolasMobs`, `WildFinds`), with eggs, loot, bestiary pages, `/quests` and hunts.
-Left out: the End and the Nether. Numbers are first suggestions and nobody has played with them yet.
-Tests: `FoeTests`, and see the PR. No merge or release.
+**Goal:** systems that work alone also work together.
+
+## Done
+- Truce: nobody fights another player beside a world event or in a town under attack, at war or not (`Land.truce`, `WorldEvents.shared`). Duels, PvP zones and guild land are left out.
+- World events keep two chunks off guild land, and try again after a minute when nobody is where one may start. Before, that event was lost for three to four hours.
+- Unison Raids: party mates count, four seconds to answer, a prompt with the key, and Mana and cooldown come back when one of the two drops out.
+- A duel is no shield for raiders: no breaking or robbing enemy land while duelling (`Wars.raids`).
+- A guild war is also won by the first guild with 50 kills (Evan: "surrender and 50 kills"; `WarRules.WIN`, `Wars.decide`). Peace and three days of absence still end it.
+- The same arrest by the same hunter makes a name and Council trust once a day; the money is always paid (`LawData.File.caught`).
+
+## Not done
+- Helpers who are offline when a world event ends get nothing.
+
 # The black market asks for the parkour (magic/black-market-parkour)
 Claude, 2027-01-02, asked for by Brad. Base main.
 
@@ -51,6 +61,13 @@ Claude, 2027-01-01, asked for by Brad. Base main.
 Done: round wheels and smooth paint, reworked Magic Mobile, bike and boat bows (`make_vehicles.py`, no flickering faces via `settle.py`, the same file as on magic/item-texture-cleanup); body lean and front-wheel steering (`VehicleRenderer.sway`); tanks x2 Shards and 3 fuel per Shard (`FuelMath.SHARD_FUEL`); 56 computed engine sounds (`make_vehicle_sounds.py`, `VehicleSounds`, `LacrimaVehicle.engineSounds`). Details in docs/terraforming/edolas/VEHICLES.md.
 Bug check: cars (Cart, Four-Wheel, Magic Mobile) were drawn upside down, fixed in `VehicleRenderer`; all 11 vehicles then looked at in the client with `FAIRYCRAFT_BENCH_VEHICLES=1`.
 Not done: nobody has driven or heard them in a game client yet. Next: listen to every vehicle in game and tune `VOICES`. No merge or release.
+
+# Twelve new monsters (magic/twelve-monsters)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: Bone Piper, Bramble Stag, Cinder Wraith, Dust Djinn, Frost Moth, Hollow Mail, Lantern Lurker, Mana Leech, Powder Imp, Prism Spinner, Rune Sentry and Veil Strider. Kinds in `WildBeast.Kind`, their moves in `WildMoves`, their animations in `client/FoeMoves`, their art from `tools/art/quest_world/make_wild_foes.py`. They come under the same rules as the other wild monsters (`WildMobs`, `WildSpawns`, `EdolasMobs`, `WildFinds`), with eggs, loot, bestiary pages, `/quests` and hunts.
+Left out: the End and the Nether. Numbers are first suggestions and nobody has played with them yet.
+Tests: `FoeTests`, and see the PR. No merge or release.
 
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
@@ -174,7 +191,6 @@ Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 ## Next
 - Pull request is up for review. Merge, release and the live server each need Brad's or Evan's yes.
 
-
 # The star signs in the Spirit World's sky
 Claude • 2027-01-01 • `magic/spirit-sky-signs` • asked for by Brad
 
@@ -236,7 +252,6 @@ Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 
 - Audit: 304 fixed quests and 30,738 distinct rotating IDs across 672 snapshots passed catalog validation, prerequisite traversal and same-reset lockout. No claim of full manual playthrough. Direct cached Java tests 113 quest, 14 crate, 10 pet, 6 guild passed. Gemini unavailable.
 - Evan approved saving overflow, marking first-clear loot and offering one choice instead of both boxes. Preserve progression, XP and required unlocks.
 - Plan: use the existing /crate claim queue and a saved per-player choice with clickable chat and /quests rewards. Update quest previews, command docs and regression tests. Next run CI and compare against #299 before review. No changes to main.
-
 
 # The Edolas spawnpoint
 Claude • 2027-01-01 • `magic/edolas-spawnpoint` • asked for by Brad
@@ -355,3 +370,4 @@ Claude • 2027-01-01 • `magic/edolas-parkour-checkpoints` • asked for by Br
 Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Implemented. run quest tests and multiplayer CI. No merge or release.
 
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.
+

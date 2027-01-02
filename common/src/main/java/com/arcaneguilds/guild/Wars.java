@@ -40,7 +40,8 @@ import java.util.Objects;
 
 /**
  * Guild wars (Evan, Dec 25 2026). One Guild Master declares, the other accepts, and from then on the two guilds may fight each
- * other anywhere but in safe zones, and break, rob and burn each other's land, until one of them surrenders or both make peace.
+ * other anywhere but in safe zones, and break, rob and burn each other's land, until one of them surrenders, the other
+ * has {@link WarRules#WIN} kills, or both make peace.
  * Nothing in a war is a crime. Everybody else's land, the city and Fiore stay as protected as ever. A guild has one war at a time.
  */
 public final class Wars extends SavedData {
@@ -135,9 +136,12 @@ public final class Wars extends SavedData {
         return w != null && !mine.equals(owner) && w.has(owner);
     }
 
-    /** Whether somebody may break, build, rob and set off TNT on a guild's land: at war with it, and its people are about to defend it. */
+    /**
+     * Whether somebody may break, build, rob and set off TNT on a guild's land: at war with it, and its people are about to defend it. Not in a duel:
+     * nobody could stop them there.
+     */
     public static boolean raids(ServerPlayer p, String owner) {
-        return atWar(p, owner) && open(p.server, owner);
+        return atWar(p, owner) && !com.arcaneguilds.land.Duels.inDuel(p) && open(p.server, owner);
     }
 
     private static boolean open(MinecraftServer server, String key) {
@@ -185,7 +189,7 @@ public final class Wars extends SavedData {
         data.offers.add(new Offer(me, them, false, System.currentTimeMillis()));
         tell(p.server, mine, red("[War] " + mine.name + " has challenged " + other.name + ". Their Guild Master has 10 minutes to accept."), null);
         tell(p.server, other, red("[War] " + mine.name + " challenges " + other.name + " to a guild war!").withStyle(ChatFormatting.BOLD), SoundEvents.RAID_HORN.value());
-        master.sendSystemMessage(Component.literal("If you accept, both guilds may fight each other, and break and rob each other's land, until one side surrenders. ").withStyle(ChatFormatting.GRAY)
+        master.sendSystemMessage(Component.literal("If you accept, both guilds may fight each other, and break and rob each other's land, until one side surrenders or the other has " + WarRules.WIN + " kills. ").withStyle(ChatFormatting.GRAY)
                 .append(click("Accept", "/war accept")).append(" ").append(click("Decline", "/war decline")));
         return null;
     }
@@ -204,7 +208,7 @@ public final class Wars extends SavedData {
         data.offers.removeIf(x -> x.to.equals(me) || x.from.equals(me) || x.to.equals(o.from) || x.from.equals(o.from));
         data.wars.add(new War(o.from, me, System.currentTimeMillis()));
         data.setDirty();
-        p.server.getPlayerList().broadcastSystemMessage(red("⚔ GUILD WAR ⚔ " + other.name + " and " + mine.name + " are at war until one of them surrenders!").withStyle(ChatFormatting.BOLD), false);
+        p.server.getPlayerList().broadcastSystemMessage(red("⚔ GUILD WAR ⚔ " + other.name + " and " + mine.name + " are at war until one surrenders or the other has " + WarRules.WIN + " kills!").withStyle(ChatFormatting.BOLD), false);
         for (var g : List.of(mine, other)) {
             var foe = g == mine ? other : mine;
             tell(p.server, g, Component.literal("You may fight members of " + foe.name + " everywhere but in safe zones, and break, build and open chests on their land while one of them is online. /war shows how it stands.").withStyle(ChatFormatting.GRAY), SoundEvents.WITHER_SPAWN);
@@ -301,6 +305,7 @@ public final class Wars extends SavedData {
 
     public static void init() {
         TickEvent.SERVER_POST.register(server -> {
+            decide(server);
             if (server.getTickCount() % 100 == 0) tick(server, System.currentTimeMillis());
         });
         EntityEvent.LIVING_DEATH.register((victim, source) -> {
@@ -316,6 +321,14 @@ public final class Wars extends SavedData {
             if (w != null) p.sendSystemMessage(red("⚔ Your guild is at war with " + name(p.server, w.other(key(p))) + ". ").append(click("How it stands", "/war")));
         });
         LifecycleEvent.SERVER_STOPPING.register(s -> tick(s, System.currentTimeMillis()));
+    }
+
+    /** The first with enough kills has won. Not in the kill itself: the law still has to see that it was part of a war. */
+    private static void decide(MinecraftServer server) {
+        var data = get(server);
+        if (data.wars.isEmpty()) return;
+        for (var w : List.copyOf(data.wars)) if (Math.max(w.killsA, w.killsB) >= WarRules.WIN)
+            end(server, w, w.killsA >= w.killsB ? w.a : w.b, "has fallen " + WarRules.WIN + " times and lost to");
     }
 
     /** Notes who has people about; a guild that is gone, or stays away for days, has lost. */
@@ -346,7 +359,7 @@ public final class Wars extends SavedData {
         if (w.a.equals(mine)) w.killsA++;
         else w.killsB++;
         get(a.server).setDirty();
-        var line = red("[War] " + a.getGameProfile().getName() + " struck down " + v.getGameProfile().getName() + ". " + name(a.server, mine) + " " + w.kills(mine) + " : " + w.kills(theirs) + " " + name(a.server, theirs));
+        var line = red("[War] " + a.getGameProfile().getName() + " struck down " + v.getGameProfile().getName() + ". " + name(a.server, mine) + " " + w.kills(mine) + " : " + w.kills(theirs) + " " + name(a.server, theirs) + ". " + WarRules.WIN + " wins.");
         for (String k : List.of(mine, theirs)) tell(a.server, GuildData.get(a.server).byName(k), line, null);
     }
 
@@ -378,7 +391,8 @@ public final class Wars extends SavedData {
         if (w != null) {
             String foe = w.other(mine);
             src.sendSystemMessage(red("⚔ " + name(server, mine) + " " + w.kills(mine) + " : " + w.kills(foe) + " " + name(server, foe)).withStyle(ChatFormatting.BOLD));
-            src.sendSystemMessage(Component.literal(open(server, foe) ? "Their land is open to you." : "None of them has been online for 10 minutes, so their land is protected until one comes back.").withStyle(ChatFormatting.GRAY));
+            src.sendSystemMessage(Component.literal(open(server, foe) ? "Their land is open to you." : "None of them has been online for 10 minutes, so their land is protected until one comes back.")
+                    .append(" The first guild with " + WarRules.WIN + " kills wins.").withStyle(ChatFormatting.GRAY));
             if (notMaster(p) == null) src.sendSystemMessage(click("Offer peace", "/war peace").append(" ").append(click("Surrender", "/war surrender")));
         } else if (mine != null && data.offer(null, mine, false) != null) {
             src.sendSystemMessage(red(name(server, Objects.requireNonNull(data.offer(null, mine, false)).from) + " challenges your guild. ").append(click("Accept", "/war accept")).append(" ").append(click("Decline", "/war decline")));

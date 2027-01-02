@@ -175,4 +175,29 @@ public class LawTests {
         guilds.disband(g);
         h.succeed();
     }
+
+    /** Two friends taking turns at crime and arrest would make themselves a name, and a seat in the Council, for nothing. */
+    @GameTest(template = "empty", batch = "law_6", timeoutTicks = 100)
+    public static void theSameArrestMakesANameOnceADay(GameTestHelper h) {
+        var bank = new HashMap<UUID, Long>();
+        Jewels.useTestBank(bank);
+        try {
+            var a = at(h, .5);
+            var hunter = at(h, 2.5);
+            bank.put(a.getUUID(), 5_000_000L);
+            int before = Law.file(hunter).reputation;
+            Law.crime(a, Crime.KILLING, "");
+            Law.died(a, a.damageSources().playerAttack(hunter));
+            int once = Law.file(hunter).reputation;
+            long paid = bank.get(hunter.getUUID());
+            h.assertTrue(once > before && paid > 0, "an arrest is a good deed");
+            Law.crime(a, Crime.KILLING, "");
+            Law.died(a, a.damageSources().playerAttack(hunter));
+            h.assertTrue(Law.file(a).bounty == 0 && bank.get(hunter.getUUID()) > paid, "the second still pays");
+            h.assertTrue(Law.file(hunter).reputation == once, "but makes no name: " + once + " to " + Law.file(hunter).reputation);
+        } finally {
+            Jewels.useTestBank(null);
+        }
+        h.succeed();
+    }
 }
