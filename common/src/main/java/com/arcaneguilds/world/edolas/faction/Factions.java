@@ -70,6 +70,8 @@ public final class Factions {
     public static final int CONTRABAND_ROYAL = 40, CONTRABAND_FAIRY_TAIL = -15, CONTRABAND_BOUNTY = 1;
     public static final int SHARD_DELIVERY = 5;
     public static final int X_BALL_ROYAL = -150, EXTALIA_ORE = -20;
+    /** What the black market dealer says to someone who hasn't finished the Capital Parkour (Brad, Jan 2 2027). */
+    public static final String UNPROVEN = "\"I only deal with people who can outrun a patrol. Finish the Capital Parkour, then we'll talk.\"";
     public static final String REFUSED = "\"Not you. Not here. Walk away.\"";
 
     private static List<FactionRequest> requests = FactionRequest.DEFAULT;
@@ -412,9 +414,10 @@ public final class Factions {
         if (f == null || !(e instanceof WanderingTrader t)) return EventResult.pass();
         if (hand != InteractionHand.MAIN_HAND) return EventResult.interruptFalse();
         Standing s = standing(p, f);
-        if (s == Standing.HOSTILE) {
+        boolean unproven = dealer && !com.arcaneguilds.world.edolas.parkour.Parkour.finished(p);
+        if (unproven || s == Standing.HOSTILE) {
             p.sendSystemMessage(Component.literal((dealer ? "Black Market Dealer" : npcTitle(f)) + ": ").withColor(f.colour)
-                    .append(Component.literal(REFUSED).withStyle(ChatFormatting.WHITE)));
+                    .append(Component.literal(unproven ? UNPROVEN : REFUSED).withStyle(ChatFormatting.WHITE)));
             p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F, 1F);
             return EventResult.interruptFalse();
         }

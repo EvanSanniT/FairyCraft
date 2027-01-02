@@ -179,6 +179,7 @@ public class WantedTests {
         h.assertTrue(Wanted.stars(p) == 0, "arrested: stars cleared");
         h.assertTrue(data.total == before + 2 && data.of(p.getUUID()).size() == 2, "two lots on record");
 
+        FactionTests.finishedParkour(p);
         var dealer = BlackMarket.spawnDealer(h.getLevel(), h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 4.5)), 0);
         p.getInventory().clearContent();
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EdolasRegistry.LACRIMA_SHARD.get(), WantedRules.BUY_BACK + 1));
@@ -203,6 +204,7 @@ public class WantedTests {
     @GameTest(template = "empty", batch = "wanted")
     public static void aFineAtTheBlackMarketTakesAStar(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        FactionTests.finishedParkour(p);
         var dealer = BlackMarket.spawnDealer(h.getLevel(), h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 4.5)), 0);
         Wanted.setStars(p, 2);
         p.setShiftKeyDown(true);

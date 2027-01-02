@@ -1,3 +1,10 @@
+# The black market asks for the parkour (magic/black-market-parkour)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: the Black Market Dealer of Edolas turns away everyone who hasn't finished the Capital Parkour (trades, fines and buy-backs: `Factions.interact`, `Parkour.finished`). Anyone who ever finished it counts. The first-visit journey now has the parkour before the black market (`JourneyRules.ORDER`; the saved bits are unchanged), and skipping the parkour skips the black market's two steps.
+Not changed: the Broker of Earth Land, who trades with dark guilds.
+Tests: see the PR. No merge or release.
+
 # No more spell spam, and Fire Dragon's new fire
 Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 
