@@ -81,6 +81,13 @@ Built: a quest whose giver also takes it back, and that wants nothing brought, e
 
 Next: several quests in one trip (quest book grouped by area), clearer texts for the library vault and the first Oracion Seis quest, movement speed out of combat.
 
+# Opening crates: three at once, and a bigger show (magic/crate-openings)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: **Open 3** on a crate's page (`Crates.open` with several rolls, one key each, all or nothing), a bar with the chance of each rarity (`CrateScreen.rarities`), and a bigger opening (`CrateFx`, `CrateRenderer`): the crate rattles, the prize lands in a pillar of light of its rarity, rare ones with a ring of stars, and three rows stop one after the other.
+Was there already: a chance for every prize, and one key per opening. The prize tables are unchanged.
+Pictures: `FC_BENCH_CRATES=1`. Tests: see the PR. No merge or release.
+
 # Quest flow 1: hand in anywhere, cursed requests
 Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • asked for by Evan (video ideas 1 and 2; idea 3, the bike, is Gemini's `magic/early-magic-bike`)
 

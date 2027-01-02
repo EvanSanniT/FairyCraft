@@ -44,8 +44,12 @@ public final class PrizeArt {
     }
 
     public static ArsenalEntry.Rarity rarity(CompoundTag prize) {
+        return rarity(prize.getInt("rarity"));
+    }
+
+    public static ArsenalEntry.Rarity rarity(int rarity) {
         var all = ArsenalEntry.Rarity.values();
-        return all[Math.clamp(prize.getInt("rarity"), 0, all.length - 1)];
+        return all[Math.clamp(rarity, 0, all.length - 1)];
     }
 
     /** The rarity's colour, bright enough to read on the world. */

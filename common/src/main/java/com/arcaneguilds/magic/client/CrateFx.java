@@ -25,14 +25,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * An opening as it plays (docs/crates/DESIGN.md): the key turns, a magic circle opens, the lid lifts, prizes drift past
- * and one grows. The prize is already the player's; this only shows it. {@link CrateRenderer} draws the crate itself.
+ * An opening as it plays (docs/crates/DESIGN.md): the key turns, a magic circle opens, the crate rattles, the lid lifts,
+ * prizes drift past and one grows, in a pillar of light of its rarity. Three at once drift in three rows, which stop one
+ * after the other. The prize is already the player's; this only shows it. {@link CrateRenderer} draws the crate itself.
  */
 final class CrateFx {
     private CrateFx() {}
 
     /** Ticks into an opening at which each part of it starts. */
     static final int TURN = 10, LID = 16, REEL = 24, PRIZE = 58, SHUT = 76, END = CrateRules.OPEN_TICKS;
+    /** Ticks between two rows coming to rest. */
+    static final int APART = 9;
     /** Prizes that drift past before the one that was won. */
     static final int PASSING = 20;
     private static final double IDLE_RANGE = 20;
@@ -40,21 +43,51 @@ final class CrateFx {
     static final class Opening {
         final CrateKind kind;
         final boolean mine;
-        final CompoundTag won;
-        final List<CompoundTag> reel = new ArrayList<>();
+        /** What was won, and for each what drifts past before it. */
+        final List<CompoundTag> won = new ArrayList<>();
+        final List<List<CompoundTag>> reels = new ArrayList<>();
+        /** When it closes and ends: later than {@link #SHUT} and {@link #END} with several prizes to read. */
+        final int shut, end;
         int start;
-        private int passed = -1;
+        private final int[] passed;
+        private final boolean[] shown;
         private boolean told;
 
         Opening(CrateKind kind, CompoundTag t, int start) {
             this.kind = kind;
             this.start = start;
             mine = t.getBoolean("mine");
-            won = t.getCompound("won");
             var others = t.getList("reel", Tag.TAG_COMPOUND);
             var random = new java.util.Random();
-            for (int i = 0; i < PASSING && !others.isEmpty(); i++) reel.add(others.getCompound(random.nextInt(others.size())));
-            reel.add(won);
+            for (var w : t.getList("won", Tag.TAG_COMPOUND)) {
+                won.add((CompoundTag) w);
+                var reel = new ArrayList<CompoundTag>();
+                for (int i = 0; i < PASSING && !others.isEmpty(); i++) reel.add(others.getCompound(random.nextInt(others.size())));
+                reel.add((CompoundTag) w);
+                reels.add(reel);
+            }
+            int longer = CrateRules.ticks(Math.max(1, t.getInt("times"))) - CrateRules.OPEN_TICKS;
+            shut = SHUT + longer;
+            end = END + longer;
+            passed = new int[won.size()];
+            shown = new boolean[won.size()];
+        }
+
+        /** When row {@code i} stands still and its prize shows. With reduced motion nothing drifts past first. */
+        int stops(int i) {
+            return (LedgerEffects.low() ? REEL : PRIZE) + i * APART;
+        }
+
+        /** The best prize on show, for the light it gives; -1 while there is none. */
+        int best(float age) {
+            int best = -1;
+            for (int i = 0; i < won.size(); i++) if (age >= stops(i) && (best < 0 || won.get(i).getInt("rarity") > won.get(best).getInt("rarity"))) best = i;
+            return best;
+        }
+
+        /** How high row {@code i} floats over the place of a single prize: the first on top. */
+        double row(int i) {
+            return (won.size() - 1 - i) * .52;
         }
 
         float age(float partial) {
@@ -64,13 +97,20 @@ final class CrateFx {
         /** How far the lid is open, 0 to 1. */
         float lid(float partial) {
             float a = age(partial);
-            return ease((a - LID) / 14) * (1 - ease((a - SHUT) / (END - SHUT)));
+            return ease((a - LID) / 14) * (1 - ease((a - shut) / (end - shut)));
         }
 
-        /** Which prize is in the middle: whole numbers are prizes, slowing down to the one that was won. */
-        float place(float partial) {
-            float u = Math.clamp((age(partial) - REEL) / (PRIZE - REEL), 0, 1);
-            return (reel.size() - 1) * (1 - (1 - u) * (1 - u) * (1 - u));
+        /** How hard it shakes: from the turn of the key until the lid flies up, and a last jump as it does. 0 to 1. */
+        float shake(float partial) {
+            float a = age(partial);
+            if (LedgerEffects.low() || a < TURN || a > LID + 6) return 0;
+            return a < LID ? (a - TURN) / (LID - TURN) * .7f : 1 - (a - LID) / 6;
+        }
+
+        /** Which prize is in the middle of row {@code i}: whole numbers are prizes, slowing down to the one that was won. */
+        float place(int i, float partial) {
+            float u = Math.clamp((age(partial) - REEL) / (stops(i) - REEL), 0, 1);
+            return (reels.get(i).size() - 1) * (1 - (1 - u) * (1 - u) * (1 - u));
         }
     }
 
@@ -79,11 +119,6 @@ final class CrateFx {
     private static final Map<BlockPos, CrateKind> SEEN = new HashMap<>();
     private static int ticks;
     private static boolean sneaking;
-
-    /** When the prize that was won shows: with reduced motion nothing drifts past first. */
-    static int reveal() {
-        return LedgerEffects.low() ? REEL : PRIZE;
-    }
 
     static float ease(float u) {
         u = Math.clamp(u, 0, 1);
@@ -109,7 +144,7 @@ final class CrateFx {
         var pos = BlockPos.of(t.getLong("pos"));
         var old = PLAYING.get(pos);
         // your own opening always wins over somebody else's at the same crate
-        if (old != null && old.mine && !t.getBoolean("mine") && old.age(0) < END) return;
+        if (old != null && old.mine && !t.getBoolean("mine") && old.age(0) < old.end) return;
         if (old != null) tell(old);
         PLAYING.put(pos, new Opening(kind, t, ticks));
         sound(pos, "crate.key", .8f, 1);
@@ -126,7 +161,7 @@ final class CrateFx {
         if (!o.mine || o.told) return;
         o.told = true;
         var p = Minecraft.getInstance().player;
-        if (p != null) p.displayClientMessage(Component.translatable(o.won.contains("look") ? "crate.arcaneguilds.won_look" : "crate.arcaneguilds.won", PrizeArt.name(o.won).copy().withColor(PrizeArt.colour(o.won)),
+        if (p != null) for (var won : o.won) p.displayClientMessage(Component.translatable(won.contains("look") ? "crate.arcaneguilds.won_look" : "crate.arcaneguilds.won", PrizeArt.name(won).copy().withColor(PrizeArt.colour(won)),
                 Component.translatable("block.arcaneguilds.crate_" + o.kind.id())).withColor(0xE8B84A), false);
     }
 
@@ -140,28 +175,37 @@ final class CrateFx {
             var o = e.getValue();
             var pos = e.getKey();
             int age = ticks - o.start;
-            if (o.mine && pressed && age < SHUT) {
-                if (age < reveal()) o.start = ticks - (age = PRIZE);
-                else o.start = ticks - (age = SHUT);
+            if (o.mine && pressed && age < o.shut) {
+                int all = o.stops(o.won.size() - 1);
+                o.start = ticks - (age = age < all ? all : o.shut);
                 ClientPayloads.intent("crate", "skip");
             }
             if (age == TURN) sparkle(pos, o.kind, Sprite.GLINT, 8, .6, -.6, .5, o.mine, glow(o.kind));
             if (age == LID) sound(pos, "crate.open", .9f, 1);
             if (age == LID + 6) burst(pos, o.kind, o.mine);
-            if (age > LID + 6 && age < SHUT && age % 3 == 0) sparkle(pos, o.kind, mote(o.kind), 1, top(o.kind) - .3, 0, .5, o.mine, glow(o.kind));
-            if (o.mine && !low && age >= REEL && age < PRIZE) {
-                int now = Math.round(o.place(0));
-                if (now != o.passed && now < o.reel.size() - 1) sound(pos, "crate.pass", .35f, .9f + now * .02f);
-                o.passed = now;
+            if (age > LID + 6 && age < o.shut && age % 3 == 0) sparkle(pos, o.kind, mote(o.kind), 1, top(o.kind) - .3, 0, .5, o.mine, glow(o.kind));
+            if (o.mine) for (int i = 0; i < o.won.size(); i++) {
+                if (!low && age >= REEL && age < o.stops(i)) {
+                    int now = Math.round(o.place(i, 0));
+                    // only the row that stops last ticks once the others rest, so three rows don't rattle
+                    if (now != o.passed[i] && now < o.reels.get(i).size() - 1 && (i == o.won.size() - 1)) sound(pos, "crate.pass", .35f, .9f + now * .02f);
+                    o.passed[i] = now;
+                }
+                if (age < o.stops(i) || o.shown[i]) continue;
+                o.shown[i] = true;
+                if (i == o.won.size() - 1) tell(o);
+                var won = o.won.get(i);
+                int rarity = won.getInt("rarity");
+                sound(pos, rarity >= CrateRules.EPIC ? "crate.win_big" : "crate.win", .9f, 1 + i * .12f);
+                sparkle(pos, o.kind, Sprite.STAR, 8 + rarity * 4, top(o.kind) + .3 + o.row(i), 0, 1, true, PrizeArt.colour(won));
+                if (rarity >= CrateRules.RARE) ring(pos, rarity, PrizeArt.colour(won));
             }
-            if (o.mine && age >= reveal() && !o.told) {
-                tell(o);
-                int rarity = o.won.getInt("rarity");
-                sound(pos, rarity >= CrateRules.EPIC ? "crate.win_big" : "crate.win", .9f, 1);
-                sparkle(pos, o.kind, Sprite.STAR, 8 + rarity * 4, top(o.kind) + .3, 0, 1, true, PrizeArt.colour(o.won));
-            }
-            if (age == SHUT) sound(pos, "crate.shut", .7f, 1);
-            if (age >= END) it.remove();
+            // a rare prize keeps raining its colour while it is on show
+            int best = o.mine ? o.best(age) : -1;
+            if (best >= 0 && age < o.shut && age % 4 == 0 && o.won.get(best).getInt("rarity") >= CrateRules.EPIC)
+                sparkle(pos, o.kind, Sprite.STAR, 2, top(o.kind) + 1.1 + o.row(0), 0, .1, true, PrizeArt.colour(o.won.get(best)));
+            if (age == o.shut) sound(pos, "crate.shut", .7f, 1);
+            if (age >= o.end) it.remove();
         }
         if (!low && ticks % 16 == 0 && mc.level != null) {
             for (var e : SEEN.entrySet())
@@ -228,6 +272,18 @@ final class CrateFx {
         }
     }
 
+    /** A ring of stars that stands round the crate when something rare shows; wider the rarer it is. */
+    private static void ring(BlockPos pos, int rarity, int rgb) {
+        if (LedgerEffects.low()) return;
+        var style = DRIFT.get(Sprite.STAR);
+        int n = 8 + rarity * 4;
+        double r = .7 + rarity * .15;
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2 * i / n;
+            add(style, 1, pos, pos.getX() + .5 + Math.cos(a) * r, pos.getY() + .25, pos.getZ() + .5 + Math.sin(a) * r, false, true, rgb);
+        }
+    }
+
     private static void burst(BlockPos pos, CrateKind kind, boolean mine) {
         if (LedgerEffects.low()) return;
         double y = pos.getY() + (kind == CrateKind.COSMETIC ? 1.5 : .8);
@@ -257,21 +313,37 @@ final class CrateFx {
             var pos = e.getKey();
             float age = o.age(partial), open = o.lid(partial);
             double x = pos.getX() + .5 - camera.x, y = pos.getY() - camera.y, z = pos.getZ() + .5 - camera.z;
-            if (age >= END) continue;
-            if (age >= TURN) Seals.draw(seal(o.kind), x, y + .03, z, FLAT, NORTH, 1.45, age < SHUT ? low ? 6 : age - TURN : age - SHUT,
-                    age < SHUT ? Seals.Mode.CAST : Seals.Mode.FIZZLE, canvas.seal(), canvas.sealGlow());
+            if (age >= o.end) continue;
+            if (age >= TURN) Seals.draw(seal(o.kind), x, y + .03, z, FLAT, NORTH, 1.45, age < o.shut ? low ? 6 : age - TURN : age - o.shut,
+                    age < o.shut ? Seals.Mode.CAST : Seals.Mode.FIZZLE, canvas.seal(), canvas.sealGlow());
             double far = Math.max(.01, Math.hypot(x, z)), rx = -z / far, rz = x / far;
             if (open > .02f) {
                 double from = o.kind == CrateKind.COSMETIC ? 1.45 : .75, to = from + 1.7 * open;
                 shaft(canvas.glow(), x, y, z, rx, rz, from, to, .32, .62, Materials.argb(.42f * open, glow(o.kind)));
                 shaft(canvas.glow(), x, y, z, rx, rz, from, to * .92, .16, .34, Materials.argb(.4f * open, 0xFFFFFF));
             }
-            if (!o.mine || age < reveal()) continue;
-            // behind the prize, away from the eye
-            double h = y + top(o.kind), d = Math.sqrt(x * x + h * h + z * z), back = 1 + .35 / Math.max(.5, d);
-            float grown = ease((age - reveal()) / 8) * (1 - ease((age - SHUT) / 8));
-            flare(canvas.glow(), x * back, h * back, z * back, rx, rz, (.7 + .12 * o.won.getInt("rarity")) * grown,
-                    Materials.argb(.75f * grown, PrizeArt.colour(o.won) & 0xFFFFFF));
+            int best = o.mine ? o.best(age) : -1;
+            if (best < 0) continue;
+            // the prize's own pillar: taller and brighter the rarer it is
+            var top = o.won.get(best);
+            int rarity = top.getInt("rarity"), rgb = PrizeArt.colour(top) & 0xFFFFFF;
+            float lit = ease((age - o.stops(best)) / 6) * (1 - ease((age - o.shut) / 8));
+            if (rarity >= CrateRules.RARE) {
+                double from = o.kind == CrateKind.COSMETIC ? 1.45 : .75, to = from + (1.6 + rarity) * lit;
+                shaft(canvas.glow(), x, y, z, rx, rz, from, to, .4, .5, Materials.argb((.2f + .08f * rarity) * lit, rgb));
+            }
+            for (int i = 0; i < o.won.size(); i++) {
+                if (age < o.stops(i)) continue;
+                var won = o.won.get(i);
+                // behind the prize, away from the eye
+                double side = o.won.size() > 1 ? CrateRenderer.SIDE * ease((age - o.stops(i)) / 8) : 0;
+                double px = x + rx * side, pz = z + rz * side, h = y + top(o.kind) + o.row(i), d = Math.sqrt(px * px + h * h + pz * pz), back = 1 + .35 / Math.max(.5, d);
+                float grown = ease((age - o.stops(i)) / 8) * (1 - ease((age - o.shut) / 8));
+                // it flashes as it lands, then settles
+                float flash = low ? 0 : Math.max(0, 1 - (age - o.stops(i)) / 10);
+                double size = (.7 + .12 * won.getInt("rarity")) * (o.won.size() > 1 ? .55 : 1) + flash * .35;
+                flare(canvas.glow(), px * back, h * back, pz * back, rx, rz, size * grown, Materials.argb(Math.min(1, .75f + flash * .25f) * grown, PrizeArt.colour(won) & 0xFFFFFF));
+            }
         }
     }
 

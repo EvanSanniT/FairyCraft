@@ -8,7 +8,7 @@ The plan, with the reasons, is in [DESIGN.md](DESIGN.md). This page is about wha
 
 1. As an operator: `/crate give <player> <crate>` with `vote`, `harvest`, `rare`, `epic`, `legendary` or `cosmetic`. All six are also in the FairyCraft creative tab.
 2. Place it. It turns its front to you. The Cosmetic Trunk is one and a half blocks tall, and prizes float up to three blocks over the ground, so leave air above it.
-3. To try it: `/crate key <player> <crate>`, then right-click the crate and press **Use a key**.
+3. To try it: `/crate key <player> <crate>`, then right-click the crate and press **Use a key**. **Open 3** opens it three times at once, for three keys.
 
 For a podium under it, `/crate podium <player> <crate>` gives the one in that crate's design (also in the creative tab). Place the podium first, then the crate on top, both facing the same way.
 
@@ -43,7 +43,8 @@ Each crate reads `data/arcaneguilds/crates/<crate>.json`, and a datapack can rep
 - The chances must add up to 100. A file with a mistake keeps its crate shut, takes no keys, and the server log says what is wrong.
 - `look` instead of `item` gives a show piece. A look the player owns drops out and the rest share its chance. A crate of only looks needs `complete_jewel`, paid for a key once they own them all.
 - `or_jewel` is paid instead when the item's mod isn't installed.
-- The page a player sees shows the numbers the server rolls with.
+- The page a player sees shows the numbers the server rolls with: each prize's chance, and a bar with what each rarity adds up to.
+- Every opening takes exactly one key. **Open 3** takes three and rolls three times with the same chances; with fewer than three keys it takes none. A look won by the first roll is out of the next. Sneaking shows all the prizes at once.
 
 ## Pets
 

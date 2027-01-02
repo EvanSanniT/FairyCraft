@@ -136,4 +136,16 @@ class CrateRulesTest {
             assertTrue(lang.has(sounds.getAsJsonObject("crate." + s).get("subtitle").getAsString()), s);
         }
     }
+
+    /** The bar at the top of a crate's page: what each rarity adds up to. */
+    @Test
+    void raritiesAddUpToEverything() throws Exception {
+        assertArrayEquals(new double[]{30, 0, 70, 0, 0}, CrateRules.byRarity(new double[]{10, 70, 20}, new int[]{0, 2, 0}), 1e-9);
+        for (var kind : CrateKind.values()) {
+            var t = CrateRules.read(file("/data/arcaneguilds/crates/" + kind.id() + ".json"), i -> true, ShowPieces::is, new ArrayList<>());
+            var sums = CrateRules.byRarity(CrateRules.chances(t, java.util.Set.of()), t.prizes().stream().mapToInt(CrateRules.Prize::rarity).toArray());
+            assertEquals(100, java.util.Arrays.stream(sums).sum(), .01, kind.id());
+            assertTrue(sums[CrateRules.LEGENDARY] <= 10, kind.id() + ": legendary prizes stay rare");
+        }
+    }
 }
