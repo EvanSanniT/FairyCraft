@@ -225,6 +225,11 @@ public final class TownLife {
 
     /** Follows the ground on foot from spots round the middle and keeps the widest stretch it finds. */
     static @Nullable Streets walk(ServerLevel level, BlockPos middle, int[] box) {
+        var onGround = walk(level, middle, box, true);
+        return onGround != null ? onGround : walk(level, middle, box, false);          // a town on piers has no other streets
+    }
+
+    private static @Nullable Streets walk(ServerLevel level, BlockPos middle, int[] box, boolean onGround) {
         var seen = new java.util.HashSet<BlockPos>();
         List<BlockPos> best = List.of();
         for (int ring = 0; ring <= 40 && best.size() < STREETS / 3; ring += 4)
@@ -232,7 +237,7 @@ public final class TownLife {
                 double a = i * Math.PI / 6;
                 int x = middle.getX() + (int) Math.round(Math.cos(a) * ring), z = middle.getZ() + (int) Math.round(Math.sin(a) * ring);
                 var from = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-                if (seen.contains(from) || !street(level, from, box) || com.arcaneguilds.world.Ground.building(level, from)) continue;
+                if (seen.contains(from) || !street(level, from, box) || onGround && com.arcaneguilds.world.Ground.building(level, from)) continue;
                 var part = new ArrayList<BlockPos>();
                 var todo = new ArrayDeque<BlockPos>(List.of(from));
                 seen.add(from);

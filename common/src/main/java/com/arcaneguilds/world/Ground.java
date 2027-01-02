@@ -33,12 +33,26 @@ public final class Ground {
         var s = level.getBlockState(floor);
         if (!s.getFluidState().isEmpty()) return false;
         if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.getBlock() instanceof HugeMushroomBlock) return true;
+        if (hollow(level, floor)) return true;
+        // the edge of a roof rests on the wall, which is solid all the way down
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                int x = floor.getX() + dx, z = floor.getZ() + dz;
+                if (dx == 0 && dz == 0 || !level.hasChunk(x >> 4, z >> 4)) continue;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                if (Math.abs(y - floor.getY()) <= 1 && hollow(level, new BlockPos(x, y, z))) return true;
+            }
+        return !QuestWorld.natural(s) && (drops(level, floor, 1, 0) || drops(level, floor, 0, 1) || drops(level, floor, 1, 1) || drops(level, floor, 1, -1));
+    }
+
+    /** Whether there is room under a floor, close by. */
+    private static boolean hollow(ServerLevel level, BlockPos floor) {
         for (int down = 1; down <= THIN && floor.getY() - down >= level.getMinBuildHeight(); down++) {
             var under = floor.below(down);
-            var u = level.getBlockState(under);
-            if (u.getFluidState().isEmpty() && u.getCollisionShape(level, under).isEmpty()) return true;
+            var s = level.getBlockState(under);
+            if (s.getFluidState().isEmpty() && s.getCollisionShape(level, under).isEmpty()) return true;
         }
-        return !QuestWorld.natural(s) && (drops(level, floor, 1, 0) || drops(level, floor, 0, 1) || drops(level, floor, 1, 1) || drops(level, floor, 1, -1));
+        return false;
     }
 
     private static boolean drops(ServerLevel level, BlockPos floor, int dx, int dz) {
