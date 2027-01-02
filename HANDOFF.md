@@ -31,6 +31,7 @@ Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan (
 - Helpers who are offline when a world event ends still get nothing.
 - Next, in a pull request of its own: the looks of all Dragon Slayer and dual-element forms. Start from `magic/dual-forms-looks`.
 
+
 # Conceptual bugs: wars, events, raids, arrests
 Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("any other conceptual bugs?")
 
