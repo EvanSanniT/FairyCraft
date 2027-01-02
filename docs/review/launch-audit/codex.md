@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–9 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–10 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -75,3 +75,9 @@ In progress.
 **C-18 · READ · The map offers shortcuts with real restrictions.** Compare boarding while a train moves with boarding at a station. Cars appear near riders and passengers have combat protection. Station placement depends on the built towns. Vehicles require a compatible engine and fuel or Mana. Taking a hit interrupts warm-up. Quit clears the request but leaves the combat timer. Edolas death routes back to arrival. See `quest/Trains.java:42–51,198–219`, `quest/Railway.java:252–265,337`, `world/edolas/vehicle/LacrimaVehicle.java:152–174`, `world/edolas/EdolasSpawn.java:519–550,646–693`.
 
 **C-19 · GUESS · Reaching buildable land can consume a first session.** From the city toward the farthest edge described at `docs/PLAYER-GUIDE.md:22–28`, 4,500 blocks at an assumed four blocks per second takes nearly 19 minutes before detours. That is an illustration, not the shortest route. Give the first guild a marked route from the nearest train stop to unclaimed wild land. I did not walk the roads or verify every landmark entrance.
+
+### 10. Screens and controls
+
+**C-20 · READ · Personal settings survive the normal tracker path.** Compare /quests toggle with /quests toggle arrow, leave and return. Both settings are stored. Hiding the whole tracker also removes NPC marks. The separate setting hides direction arrows while leaving the log available. See `quest/QuestCommands.java:156–168`, `quest/Quests.java:1562–1571,1625–1646`, `magic/client/ClientPayloads.java:35–49`, `JourneyHud.java:42,74` and `QuestBook.java:457,556` in the same client folder.
+
+**C-21 · READ · Check Controls before assuming U works.** Unison and the wheel deliberately start unbound. G changes ammo, J rides and H has two uses. The conflict resolver can unbind another mod's untouched default and deliberately preserves custom binds. Show moved actions with a direct link to Controls. See `magic/client/ClientEvents.java:22–43`, `magic/client/KeyClash.java:18–43`, `core/launch/Welcome.java:146–151` and `docs/PLAYER-GUIDE.md:34–45`. No resolution or overlap verdict from source alone.
